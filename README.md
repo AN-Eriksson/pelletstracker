@@ -12,6 +12,8 @@ The interface is in Swedish and built mobile first.
 - **Consumption chart:** one bar per day, week or month, with a rolling average and the mean outdoor temperature on a second axis. The period is 30 days, 3 months, 1 year or all time; the x-axis shows the year, so several heating seasons can be compared.
 - **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
+- **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
+- **Export** all consumption as CSV, in the same format the import reads (see [Exporting](#exporting)).
 - **Log in with GitHub;** the first login creates an account, so there are no passwords to keep. Server-side sessions, and each user only sees their own data. Clear Swedish error messages when something fails, with a retry where it makes sense.
 
 ## Tech stack
