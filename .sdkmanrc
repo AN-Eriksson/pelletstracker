@@ -1,2 +1,3 @@
-# Java for running Gradle here (8.14 cannot run on Java 25). sdk env, or automatic with sdkman_auto_env=true
-java=21.0.7-tem
+# Java for this project (Gradle runs on it, and the toolchain in build.gradle compiles with it).
+# sdk env, or automatic with sdkman_auto_env=true
+java=25.0.5.1+2-tem

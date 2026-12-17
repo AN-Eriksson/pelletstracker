@@ -1,6 +1,6 @@
 package me.andreaseriksson.pelletstracker.weather;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -27,7 +27,7 @@ final class SmhiParser {
             }
             stations.add(new WeatherStation(
                     station.path("id").asInt(),
-                    station.path("name").asText(),
+                    station.path("name").asString(),
                     station.path("latitude").asDouble(),
                     station.path("longitude").asDouble()));
         }
@@ -43,8 +43,8 @@ final class SmhiParser {
         List<DailyTemperature> temperatures = new ArrayList<>();
         for (JsonNode value : root.path("value")) {
             try {
-                LocalDate date = LocalDate.parse(value.path("ref").asText());
-                double meanC = Double.parseDouble(value.path("value").asText());
+                LocalDate date = LocalDate.parse(value.path("ref").asString());
+                double meanC = Double.parseDouble(value.path("value").asString());
                 temperatures.add(new DailyTemperature(stationId, date, meanC));
             } catch (DateTimeParseException | NumberFormatException e) {
                 // missing or malformed value for that day
