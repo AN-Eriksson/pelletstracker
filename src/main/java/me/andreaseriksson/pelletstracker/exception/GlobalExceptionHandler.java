@@ -111,6 +111,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
+    @ExceptionHandler(CsvImportException.class)
+    protected ResponseEntity<ApiError> handleCsvImport(CsvImportException ex, WebRequest request) {
+        String path = ((ServletWebRequest) request).getRequest().getRequestURI();
+
+        logger.info("CSV import refused at {}: {} problems", path, ex.getProblems().size());
+
+        ApiError body = new ApiError(
+                OffsetDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                ex.getMessage(),
+                path,
+                ex.getProblems()
+        );
+
+        return ResponseEntity.badRequest().body(body);
+    }
+
     @ExceptionHandler(RestClientException.class)
     protected ResponseEntity<ApiError> handleUpstream(RestClientException ex, WebRequest request) {
         String path = ((ServletWebRequest) request).getRequest().getRequestURI();

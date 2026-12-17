@@ -13,7 +13,7 @@ The interface is in Swedish and built mobile first.
 - **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
 - **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
-- **Export** all consumption as CSV, in the same format the import reads (see [Exporting](#exporting)).
+- **Import and export** consumption as CSV (date and sacks per line), e.g. from a spreadsheet, with a preview of what the import changes (see [Importing and exporting](#importing-and-exporting)).
 - **Log in with GitHub;** the first login creates an account, so there are no passwords to keep. Server-side sessions, and each user only sees their own data. Clear Swedish error messages when something fails, with a retry where it makes sense.
 
 ## Tech stack
@@ -125,7 +125,9 @@ All `/api/**` endpoints require a logged-in session and only operate on the curr
 | `PUT` | `/api/pellets/{id}` | Update an entry (409 if another entry already has the new date) |
 | `DELETE` | `/api/pellets/{id}` | Delete an entry |
 | `GET` | `/api/pellets/count` | Number of entries |
-| `GET` | `/api/pellets/export.csv` | All consumption as CSV, in the import format (see [Exporting](#exporting)) |
+| `GET` | `/api/pellets/export.csv` | All consumption as CSV, in the import format (see [Importing and exporting](#importing-and-exporting)) |
+| `POST` | `/api/pellets/import/preview` | `{ csv }`: what importing the file would change; saves nothing, problems in `errors` |
+| `POST` | `/api/pellets/import` | `{ csv }`: import it in one transaction (400 with one detail per problem) |
 | `GET` | `/api/pellets/weeks/{year}/{week}/total` | Total kg for an ISO week |
 | `GET` | `/api/deliveries` | All deliveries |
 | `POST` | `/api/deliveries` | Add a delivery `{ date, amountKg }`; several per date are allowed |
@@ -138,9 +140,9 @@ All `/api/**` endpoints require a logged-in session and only operate on the curr
 
 If SMHI cannot be reached, the weather endpoints answer 502.
 
-## Importing old data
+## Importing old data from the server
 
-`scripts/import_numbers_csv.py` imports a consumption log kept in a spreadsheet (exported from Apple Numbers as CSV: date `YYYY-MM-DD`, number of sacks). It only needs `python3` and prints SQL for `psql`. Days that already have an entry get the sheet's value, and everything runs in one transaction. Put the CSV in `import/`, which git ignores.
+The app's own import (see [Importing and exporting](#importing-and-exporting)) is the first choice. `scripts/import_numbers_csv.py` does the same directly against the database, e.g. to move data between accounts. It imports a consumption log kept in a spreadsheet (exported from Apple Numbers as CSV: date `YYYY-MM-DD`, number of sacks). It only needs `python3` and prints SQL for `psql`. Days that already have an entry get the sheet's value, and everything runs in one transaction. Put the CSV in `import/`, which git ignores.
 
 ```sh
 # Try it first: shows how many days are new, overwritten and unchanged, then rolls back
@@ -154,31 +156,16 @@ On the server, copy the CSV and the script there with `scp` and run the same com
 
 `--user` is the app's username. For a GitHub user it is the GitHub username at the first login, with `-2` etc. if it was taken.
 
-## Exporting
+## Importing and exporting
 
-"Exportera CSV" above the latest consumption downloads all of the user's consumption (`GET /api/pellets/export.csv`) in the format the import reads: no header, `;` as separator, CRLF, one line per day from the first entry until today, sacks with a decimal comma (`0,5`) and an empty cell on days without an entry. It opens in Numbers with Swedish settings, and the import script reads it back unchanged. Deliveries are not included.
+**Exportera** above the latest consumption downloads all of the user's consumption (`GET /api/pellets/export.csv`): no header, `;` as separator, CRLF, one line per day from the first entry until today, sacks with a decimal comma (`0,5`) and an empty cell on days without an entry. It opens in Numbers with Swedish settings. Deliveries are not included.
 
-### Moving data from a password account to a GitHub account
+**Importera** reads the same format back, or a spreadsheet in that shape (`ConsumptionCsvReader`, same rules as the script):
 
-When switching from the bootstrap user to GitHub login: log in with GitHub once, so the new account exists, but log nothing there. Then take a backup and move everything (consumption, deliveries, weather station and role) from the old account to the new one, and delete the old account:
-
-```sql
-\set ON_ERROR_STOP on
-BEGIN;
-SELECT id AS old_id FROM app_users WHERE username = '<old username>' \gset
-SELECT id AS new_id FROM app_users WHERE username = '<new username>' \gset
-
-UPDATE pellet_entries    SET user_id = :new_id WHERE user_id = :old_id;
-UPDATE pellet_deliveries SET user_id = :new_id WHERE user_id = :old_id;
-UPDATE app_users SET weather_station_id = (SELECT weather_station_id FROM app_users WHERE id = :old_id),
-                     role = (SELECT role FROM app_users WHERE id = :old_id)
-WHERE id = :new_id;
-
-DELETE FROM app_users WHERE id = :old_id;
-COMMIT;
-```
-
-Run it like the import, through `docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`. If the new account already has an entry on a date the old one also has, the unique constraint stops it and nothing changes. Remove `APP_BOOTSTRAP_*` from the server's `.env` afterwards.
+- `;`, `,` or tab as separator, quoted cells (`"0,5"`), BOM, decimal comma or point; lines whose first cell is not a date `YYYY-MM-DD` are skipped, and so are empty amounts and 0.
+- Sacks × 16 must be whole kilograms; a date twice in the file, a date after today or an impossible date is an error. All problems are listed with their line numbers, and nothing is saved while there are any.
+- A day that already has an entry gets the file's amount (replaced, unlike logging, which adds), so importing the same file twice changes nothing. Days not in the file are left alone.
+- The dialog first shows what would change (new, changed and unchanged days), then imports in one transaction. At most 1 MB of text.
 
 ## Tests
 

@@ -2,6 +2,8 @@ package me.andreaseriksson.pelletstracker.security;
 
 import jakarta.servlet.http.Cookie;
 import me.andreaseriksson.pelletstracker.pellet.PelletController;
+import me.andreaseriksson.pelletstracker.pellet.PelletImportController;
+import me.andreaseriksson.pelletstracker.pellet.PelletImportService;
 import me.andreaseriksson.pelletstracker.pellet.PelletRepository;
 import me.andreaseriksson.pelletstracker.user.AppUser;
 import me.andreaseriksson.pelletstracker.user.AppUserRepository;
@@ -26,6 +28,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,8 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * The real security filter chain (sessions, CSRF, logout) in front of a protected endpoint. Spring Session is
  * not part of this slice, so MockMvc's plain HttpSession stands in for the JDBC one.
  */
-@WebMvcTest({AuthController.class, PelletController.class})
-@Import({SecurityConfig.class, DatabaseUserDetailsService.class})
+@WebMvcTest({AuthController.class, PelletController.class, PelletImportController.class})
+@Import({SecurityConfig.class, DatabaseUserDetailsService.class, PelletImportService.class})
 @TestPropertySource(properties = {
         "CORS_ALLOWED_ORIGINS=http://localhost:5173",
         "PASSWORD_LOGIN_ENABLED=true",
@@ -248,5 +252,55 @@ class SessionAuthTest {
         when(appUserRepository.findById(1L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get(PROTECTED).session(session)).andExpect(status().isUnauthorized());
+    }
+
+    private static final String IMPORT_OK = "{\"csv\":\"2026-01-01;1\\r\\n2026-01-02;0,5\\r\\n\"}";
+    private static final String IMPORT_BAD = "{\"csv\":\"2026-01-01;1\\n2026-01-02;x\\n\"}";
+
+    @Test
+    void import_requiresLoginAndCsrfToken() throws Exception {
+        mockMvc.perform(withCsrf(post("/api/pellets/import"))
+                        .contentType(MediaType.APPLICATION_JSON).content(IMPORT_OK))
+                .andExpect(status().isUnauthorized());
+
+        MockHttpSession session = login();
+        mockMvc.perform(post("/api/pellets/import").session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(IMPORT_OK))
+                .andExpect(status().isForbidden());
+        verify(pelletRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void importPreview_reportsProblemsInTheFileAsData() throws Exception {
+        MockHttpSession session = login();
+
+        mockMvc.perform(withCsrf(post("/api/pellets/import/preview")).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(IMPORT_BAD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.errors[0]").value("rad 2: \"x\" är inget antal säckar"));
+    }
+
+    @Test
+    void import_withProblems_shouldReturn400WithTheProblems() throws Exception {
+        MockHttpSession session = login();
+
+        mockMvc.perform(withCsrf(post("/api/pellets/import")).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(IMPORT_BAD))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0]").value("rad 2: \"x\" är inget antal säckar"));
+        verify(pelletRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void import_shouldSaveAndSummarise() throws Exception {
+        MockHttpSession session = login();
+
+        mockMvc.perform(withCsrf(post("/api/pellets/import")).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(IMPORT_OK))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.created").value(2))
+                .andExpect(jsonPath("$.data.totalKg").value(24))
+                .andExpect(jsonPath("$.data.from").value("2026-01-01"));
+        verify(pelletRepository).saveAll(any());
     }
 }

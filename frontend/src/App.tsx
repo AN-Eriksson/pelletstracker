@@ -9,10 +9,12 @@ import InventoryCard from './components/InventoryCard';
 import InventorySheet from './components/InventorySheet';
 import WeatherCard from './components/WeatherCard';
 import StationPicker from './components/StationPicker';
+import ImportDialog from './components/ImportDialog';
 import { Entry } from './types/Entry';
 import { Delivery } from './types/Delivery';
 import { DailyTemperature, WeatherSettings, WeatherStation } from './types/Weather';
 import { CurrentUser, LoginOptions } from './types/Auth';
+import { ImportSummary } from './types/Import';
 import { AuthManager } from './lib/AuthManager';
 import { ApiClient } from './lib/ApiClient';
 import LoginForm from './components/LoginForm';
@@ -53,6 +55,7 @@ export default function App() {
   const [weatherSettings, setWeatherSettings] = useState<WeatherSettings | null>(null);
   const [temperatures, setTemperatures] = useState<DailyTemperature[]>([]);
   const [isStationPickerOpen, setIsStationPickerOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   // undefined until the backend has answered whether the session cookie is still logged in
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const isLoggedIn = user === undefined ? null : user !== null;
@@ -138,6 +141,7 @@ export default function App() {
     setWeatherSettings(null);
     setTemperatures([]);
     setIsStationPickerOpen(false);
+    setIsImportOpen(false);
   };
 
   // fetch* throw, load* report the error themselves
@@ -292,6 +296,48 @@ export default function App() {
     }
   };
 
+  const previewImport = async (csv: string): Promise<ImportSummary> => {
+    try {
+      const response = await api.post('/api/pellets/import/preview', { csv });
+      return response.data;
+    } catch (err) {
+      showError(err, 'läsa filen');
+      throw err;
+    }
+  };
+
+  const importCsv = async (csv: string) => {
+    // Temperatures are fetched from the first entry on, when the station is picked
+    const firstBefore = entries.reduce<string | null>(
+      (first, e) => (first === null || e.date < first ? e.date : first),
+      null,
+    );
+    let summary: ImportSummary;
+    try {
+      const response = await api.post('/api/pellets/import', { csv });
+      summary = response.data;
+    } catch (err) {
+      showError(err, 'importera filen');
+      throw err; // the dialog stays open
+    }
+    setIsImportOpen(false);
+    const changed = summary.created + summary.updated;
+    const olderThanBefore =
+      weatherSettings?.stationId != null &&
+      summary.from !== null &&
+      firstBefore !== null &&
+      summary.from < firstBefore;
+    setNotice({
+      kind: 'info',
+      message:
+        `${changed} ${changed === 1 ? 'dag' : 'dagar'} importerade.` +
+        (olderThanBefore
+          ? ' Välj väderstationen igen för att hämta temperaturer för de äldre dagarna.'
+          : ''),
+    });
+    await loadAllEntries();
+  };
+
   const addEntry = async (date: string, amountKg: number) => {
     try {
       await api.post('/api/pellets', { date, amountKg });
@@ -339,7 +385,11 @@ export default function App() {
           onPickStation={() => setIsStationPickerOpen(true)}
         />
         <ConsumptionChart entries={entries} temperatures={temperatures} />
-        <RecentInputsTable entries={entries} onEdit={openEdit} />
+        <RecentInputsTable
+          entries={entries}
+          onEdit={openEdit}
+          onImport={() => setIsImportOpen(true)}
+        />
 
         {entryToEdit && (
           <EditEntryModal
@@ -347,6 +397,14 @@ export default function App() {
             onClose={closeEdit}
             onSave={handleSave}
             onDelete={handleDelete}
+          />
+        )}
+
+        {isImportOpen && (
+          <ImportDialog
+            onPreview={previewImport}
+            onImport={importCsv}
+            onClose={() => setIsImportOpen(false)}
           />
         )}
 

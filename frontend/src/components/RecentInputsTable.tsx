@@ -6,14 +6,15 @@ import { formatAsSacks, formatKg } from '../lib/units';
 interface Props {
   entries?: Entry[];
   onEdit: (entry: Entry) => void;
+  onImport: () => void;
 }
 
 const MAX_ROWS = 5;
 
-/** All consumption, in the CSV format scripts/import_numbers_csv.py reads */
+/** All consumption, in the CSV format the import (and scripts/import_numbers_csv.py) reads */
 const CSV_EXPORT_URL = '/api/pellets/export.csv';
 
-export default function RecentInputsTable({ entries = [], onEdit }: Props) {
+export default function RecentInputsTable({ entries = [], onEdit, onImport }: Props) {
   const formatDate = (dateVal?: string | Date): string => {
     if (!dateVal) {
       return '';
@@ -36,16 +37,26 @@ export default function RecentInputsTable({ entries = [], onEdit }: Props) {
     <div className="bg-white rounded shadow overflow-hidden">
       <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-4 py-3">
         <h2 className="text-lg font-semibold">Senaste förbrukning</h2>
-        {entries.length > 0 && (
-          // A plain link: the browser downloads the file and sends the session cookie itself
-          <a
-            href={CSV_EXPORT_URL}
-            download
-            className="-my-2 flex min-h-11 items-center text-sm font-medium text-blue-700 hover:underline"
+        <div className="-my-2 flex items-center gap-4">
+          {/* Also with no entries: importing old data is what a new user may want first */}
+          <button
+            type="button"
+            onClick={onImport}
+            className="flex min-h-11 items-center text-sm font-medium text-blue-700 hover:underline"
           >
-            Exportera CSV
-          </a>
-        )}
+            Importera
+          </button>
+          {entries.length > 0 && (
+            // A plain link: the browser downloads the file and sends the session cookie itself
+            <a
+              href={CSV_EXPORT_URL}
+              download
+              className="flex min-h-11 items-center text-sm font-medium text-blue-700 hover:underline"
+            >
+              Exportera
+            </a>
+          )}
+        </div>
       </div>
 
       {entries.length === 0 ? (

@@ -38,8 +38,8 @@ public class PelletController {
      */
     private static final Logger logger = LoggerFactory.getLogger(PelletController.class);
 
-    /** "Today" for the export: the users are in Sweden, while the server may run in UTC */
-    private static final ZoneId EXPORT_ZONE = ZoneId.of("Europe/Stockholm");
+    /** "Today" for the CSV export and import: the users are in Sweden, while the server may run in UTC */
+    static final ZoneId USER_ZONE = ZoneId.of("Europe/Stockholm");
 
     /**
      * Repository for accessing and managing pellet data.
@@ -92,7 +92,7 @@ public class PelletController {
     @GetMapping("/export.csv")
     ResponseEntity<String> exportCsv(Authentication authentication) {
         AppUser currentUser = getCurrentUser(authentication);
-        LocalDate today = LocalDate.now(EXPORT_ZONE);
+        LocalDate today = LocalDate.now(USER_ZONE);
         String csv = ConsumptionCsvWriter.write(pelletRepository.findByUser(currentUser), today);
 
         return ResponseEntity.ok()
