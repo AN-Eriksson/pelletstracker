@@ -18,7 +18,7 @@ The interface is in Swedish and built mobile first.
 
 ## Tech stack
 
-- Backend: Java 21, Spring Boot 3.5 (Spring Security with OAuth2 login, Spring Session JDBC, Spring Data JPA, Flyway)
+- Backend: Java 25, Spring Boot 4.2 (Spring Security with OAuth2 login, Spring Session JDBC, Spring Data JPA, Flyway), built with Gradle 9
 - Database: PostgreSQL 17
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS v4, Chart.js
 - Build: Gradle (backend), npm (frontend)
@@ -52,6 +52,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+The backend needs Java 25 (also for running Gradle). With SDKMAN, `.sdkmanrc` picks it: `sdk env`, or set `sdkman_auto_env=true` in `~/.sdkman/etc/config` to switch automatically when entering the folder.
 
 Open http://localhost:5173. Vite reloads the frontend instantly and forwards `/api` and `/auth` to the backend. The backend restarts automatically (Spring Boot DevTools) when classes are recompiled, e.g. via Build in IntelliJ.
 
