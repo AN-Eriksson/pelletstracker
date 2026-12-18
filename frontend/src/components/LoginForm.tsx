@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LoginOptions } from '../types/Auth';
 import { GITHUB_LOGIN_URL } from '../lib/AuthManager';
+import ThemeSwitch from './ThemeSwitch';
 
 interface Props {
   onLogin: (username: string, password: string) => Promise<void>;
@@ -16,7 +17,7 @@ const hasFinePointer = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
 const INPUT_CLASSES =
-  'w-full min-h-11 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
+  'w-full min-h-11 px-3 py-2 bg-surface border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
 
 // GitHub's mark (Octicons, MIT)
 const GitHubMark = () => (
@@ -65,37 +66,40 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#fbf7f1] px-4 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="flex min-h-dvh flex-col bg-brand-page px-4 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="flex justify-end pt-3">
+        <ThemeSwitch />
+      </div>
       <main className="flex flex-1 flex-col items-center justify-center py-8">
         <div className="w-full max-w-sm">
           <div className="mb-6 text-center">
             <img
               src="/pelletlogo.png"
               alt="PelletTracker"
-              className="mx-auto h-20 w-auto sm:h-24"
+              className="logo mx-auto h-20 w-auto sm:h-24"
             />
-            <p className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-sm text-secondary">
               Håll koll på pelletsförbrukningen - logga och se statistik
             </p>
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-[#efe6d8] bg-white p-5 shadow-sm sm:p-6">
+          <div className="space-y-4 rounded-2xl border border-brand-line bg-surface p-5 shadow-sm sm:p-6">
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-sm text-danger-strong"
               >
                 {error}
               </div>
             )}
 
             {options === null && (
-              <div role="alert" className="space-y-3 text-sm text-gray-700">
+              <div role="alert" className="space-y-3 text-sm text-body">
                 <p>Servern gick inte att nå. Kontrollera anslutningen och försök igen.</p>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="w-full min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium hover:bg-gray-100"
+                  className="w-full min-h-11 rounded-lg border border-line-strong bg-surface px-4 py-2 font-medium hover:bg-surface-hover"
                 >
                   Försök igen
                 </button>
@@ -108,7 +112,7 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
                 href={GITHUB_LOGIN_URL}
                 onClick={() => setToGitHub(true)}
                 aria-disabled={toGitHub}
-                className={`flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800 ${
+                className={`flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-github px-4 py-2 font-medium text-white hover:bg-github-hover ${
                   toGitHub ? 'pointer-events-none cursor-wait' : ''
                 }`}
               >
@@ -118,10 +122,10 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
             )}
 
             {github && passwordLogin && (
-              <div className="flex items-center gap-3 text-xs text-gray-500">
-                <span className="h-px flex-1 bg-gray-200" />
+              <div className="flex items-center gap-3 text-xs text-muted">
+                <span className="h-px flex-1 bg-line" />
                 eller med användarnamn
-                <span className="h-px flex-1 bg-gray-200" />
+                <span className="h-px flex-1 bg-line" />
               </div>
             )}
 
@@ -171,7 +175,7 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
                       onClick={() => setShowPassword(shown => !shown)}
                       aria-pressed={showPassword}
                       aria-controls="password"
-                      className="absolute inset-y-0 right-0 min-w-14 rounded-r-lg px-3 text-sm text-gray-600 hover:text-gray-900"
+                      className="absolute inset-y-0 right-0 min-w-14 rounded-r-lg px-3 text-sm text-secondary hover:text-ink"
                     >
                       {showPassword ? 'Dölj' : 'Visa'}
                     </button>
@@ -194,7 +198,7 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
         </div>
       </main>
 
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-muted">
         {github
           ? 'Första gången du loggar in med GitHub skapas ett konto åt dig'
           : 'Konto får du av den som driver appen'}

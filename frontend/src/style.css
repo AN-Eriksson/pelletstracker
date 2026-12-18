@@ -1,11 +1,142 @@
 @import 'tailwindcss';
 
+/* dark: follows the "dark" class on <html> (set by lib/theme.ts and the script in index.html),
+   not only the system setting, so the app can be locked to light or dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * The app's colours by role. Components use these (bg-surface, text-muted, border-line...) instead
+ * of Tailwind's grays, so dark mode is defined once here. Light values are the grays the app used
+ * before. The charts read the --chart-* values (lib/chartColors.ts).
+ */
+:root {
+  color-scheme: light;
+
+  --page: var(--color-gray-100);
+  --surface: var(--color-white);
+  --surface-hover: var(--color-gray-100);
+  --subtle: var(--color-gray-50);
+  --ink: var(--color-gray-900);
+  --body: var(--color-gray-700);
+  --secondary: var(--color-gray-600);
+  --muted: var(--color-gray-500);
+  --faint: var(--color-gray-400);
+  --line: var(--color-gray-200);
+  --line-strong: var(--color-gray-300);
+  --disabled: var(--color-gray-400);
+
+  --accent: var(--color-blue-600);
+  --info: var(--color-blue-700);
+  --info-strong: var(--color-blue-800);
+  --info-bg: var(--color-blue-50);
+  --info-line: var(--color-blue-200);
+  --danger-solid: var(--color-red-600);
+  --danger: var(--color-red-700);
+  --danger-strong: var(--color-red-800);
+  --danger-bg: var(--color-red-50);
+  --danger-line: var(--color-red-200);
+  --warn: var(--color-amber-700);
+
+  --github: var(--color-gray-900);
+  --github-hover: var(--color-gray-800);
+  --brand-page: #fbf7f1;
+  --brand-line: #efe6d8;
+
+  --chart-text: var(--color-gray-500);
+  --chart-grid: var(--color-gray-200);
+  --chart-bar: var(--color-blue-600);
+  --chart-bar-hover: var(--color-blue-700);
+  --chart-point-border: var(--color-white);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --page: var(--color-gray-950);
+  --surface: var(--color-gray-900);
+  --surface-hover: var(--color-gray-800);
+  --subtle: color-mix(in oklab, var(--color-gray-800) 50%, var(--color-gray-900));
+  --ink: var(--color-gray-100);
+  --body: var(--color-gray-200);
+  --secondary: var(--color-gray-300);
+  --muted: var(--color-gray-400);
+  --faint: var(--color-gray-500);
+  --line: var(--color-gray-800);
+  --line-strong: var(--color-gray-700);
+  --disabled: var(--color-gray-600);
+
+  --accent: var(--color-blue-400);
+  --info: var(--color-blue-300);
+  --info-strong: var(--color-blue-200);
+  --info-bg: color-mix(in oklab, var(--color-blue-950) 60%, var(--color-gray-900));
+  --info-line: var(--color-blue-900);
+  --danger-solid: var(--color-red-400);
+  --danger: var(--color-red-300);
+  --danger-strong: var(--color-red-200);
+  --danger-bg: color-mix(in oklab, var(--color-red-950) 60%, var(--color-gray-900));
+  --danger-line: var(--color-red-900);
+  --warn: var(--color-amber-400);
+
+  --github: var(--color-gray-700);
+  --github-hover: var(--color-gray-600);
+  --brand-page: var(--color-gray-950);
+  --brand-line: var(--color-gray-800);
+
+  --chart-text: var(--color-gray-400);
+  --chart-grid: var(--color-gray-800);
+  --chart-bar: var(--color-blue-500);
+  --chart-bar-hover: var(--color-blue-400);
+  --chart-point-border: var(--color-gray-900);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-disabled: var(--disabled);
+  --color-accent: var(--accent);
+  --color-info: var(--info);
+  --color-info-strong: var(--info-strong);
+  --color-info-bg: var(--info-bg);
+  --color-info-line: var(--info-line);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-line: var(--danger-line);
+  --color-warn: var(--warn);
+  --color-github: var(--github);
+  --color-github-hover: var(--github-hover);
+  --color-brand-page: var(--brand-page);
+  --color-brand-line: var(--brand-line);
+}
+
 @layer base {
   body {
-    @apply bg-gray-100 text-gray-900 antialiased;
+    @apply bg-page text-ink antialiased;
     min-height: 100dvh;
     /* viewport-fit=cover lets the page run under the notch/Dynamic Island and home indicator */
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
       env(safe-area-inset-left);
+  }
+}
+
+/* Shadows do not show on a dark background: cards and dialogs get a thin edge instead */
+@layer utilities {
+  .dark :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl) {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  /* The logo's word mark is dark green; lighten it on a dark background */
+  .dark .logo {
+    filter: brightness(1.9) saturate(0.9);
   }
 }

@@ -69,8 +69,8 @@ export default function PelletInputForm({ onAddEntry }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded shadow">
-      <div className="flex items-center gap-1 px-4 py-1 border-b border-gray-200">
+    <form onSubmit={handleSubmit} className="bg-surface rounded shadow">
+      <div className="flex items-center gap-1 px-4 py-1 border-b border-line">
         <h2 className="text-lg font-semibold">Ny förbrukning</h2>
         <HelpButton
           label="Vad är förbrukning?"
@@ -88,7 +88,7 @@ export default function PelletInputForm({ onAddEntry }: Props) {
 
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:flex-wrap sm:items-end">
         <div>
-          <label htmlFor={dateId} className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={dateId} className="block text-sm font-medium text-body mb-1">
             Datum
           </label>
           <div className="flex gap-2">
@@ -99,7 +99,7 @@ export default function PelletInputForm({ onAddEntry }: Props) {
               max={todayIso()}
               onChange={e => setDate(e.target.value)}
               required
-              className="min-w-0 flex-1 min-h-11 px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-40 sm:flex-none"
+              className="min-w-0 flex-1 min-h-11 px-3 py-2 bg-surface border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-40 sm:flex-none"
             />
             <SegmentedControl
               label="Välj datum"
@@ -122,7 +122,7 @@ export default function PelletInputForm({ onAddEntry }: Props) {
         <button
           type="submit"
           disabled={loading}
-          className={`w-full min-h-12 sm:min-h-11 sm:w-auto py-2 px-6 rounded-md text-white font-medium ${loading ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
+          className={`w-full min-h-12 sm:min-h-11 sm:w-auto py-2 px-6 rounded-md text-white font-medium ${loading ? 'bg-disabled' : 'bg-blue-600 hover:bg-blue-700'}`}
         >
           {loading ? 'Lägger till...' : 'Lägg till'}
         </button>

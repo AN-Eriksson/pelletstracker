@@ -367,7 +367,7 @@ export default function App() {
 
   return (
     // Mobile: cards straight on the page background. From sm: the whole app sits in one white card
-    <div className="max-w-4xl mx-auto p-4 pb-8 sm:my-6 sm:p-6 sm:bg-white sm:rounded-lg sm:shadow-md">
+    <div className="max-w-4xl mx-auto p-4 pb-8 sm:my-6 sm:p-6 sm:bg-surface sm:rounded-lg sm:shadow-md">
       <Toast notice={notice} onDismiss={dismissNotice} />
       <SiteHeader displayName={user?.displayName} onLogout={handleLogout} />
 

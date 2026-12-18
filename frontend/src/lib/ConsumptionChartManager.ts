@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { chartColors } from './chartColors';
 import type { TooltipItem } from 'chart.js';
 import {
   fillMissingDates,
@@ -24,11 +25,8 @@ type Bucket = {
   tempDays: number;
 };
 
-const BAR_COLOR = '#2563eb'; // Tailwind blue-600, same as the app's buttons
 const TREND_COLOR = '#d97706'; // amber-600
 const TEMP_COLOR = '#0891b2'; // cyan-600
-const TEXT_COLOR = '#6b7280'; // gray-500
-const GRID_COLOR = '#e5e7eb'; // gray-200
 
 // Rolling average window: 7 days, 4 weeks or 3 months
 const AVERAGE_WINDOW: Record<ChartView, number> = { day: 7, week: 4, month: 3 };
@@ -170,6 +168,7 @@ export class ConsumptionChartManager {
     range: ChartRange,
     temperatures: DailyTemperature[] = [],
   ) {
+    const colors = chartColors();
     this.destroy();
 
     const buckets = buildBuckets(entries, view, range, temperatures);
@@ -231,8 +230,8 @@ export class ConsumptionChartManager {
             type: 'bar',
             label: BAR_LABEL[view],
             data: buckets.map(b => b.total),
-            backgroundColor: BAR_COLOR,
-            hoverBackgroundColor: '#1d4ed8', // blue-700
+            backgroundColor: colors.bar,
+            hoverBackgroundColor: colors.barHover,
             borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
             borderSkipped: false,
             maxBarThickness: 24,
@@ -250,7 +249,7 @@ export class ConsumptionChartManager {
             tension: 0.3,
             pointRadius: 0,
             pointHoverRadius: 5,
-            pointHoverBorderColor: '#ffffff',
+            pointHoverBorderColor: colors.pointBorder,
             pointHoverBorderWidth: 2,
             order: 1,
           },
@@ -268,7 +267,7 @@ export class ConsumptionChartManager {
                   tension: 0.3,
                   pointRadius: 0,
                   pointHoverRadius: 5,
-                  pointHoverBorderColor: '#ffffff',
+                  pointHoverBorderColor: colors.pointBorder,
                   pointHoverBorderWidth: 2,
                   spanGaps: true,
                   order: 0,
@@ -287,9 +286,9 @@ export class ConsumptionChartManager {
         scales: {
           x: {
             grid: { display: false },
-            border: { color: GRID_COLOR },
+            border: { color: colors.grid },
             ticks: {
-              color: TEXT_COLOR,
+              color: colors.text,
               maxRotation: 0,
               autoSkip: false, // tickLabel picks the labels
               callback(_value, index) {
@@ -299,10 +298,10 @@ export class ConsumptionChartManager {
           },
           y: {
             beginAtZero: true,
-            grid: { color: GRID_COLOR },
+            grid: { color: colors.grid },
             border: { display: false },
-            ticks: { color: TEXT_COLOR, precision: 0 },
-            title: { display: true, text: 'kg', color: TEXT_COLOR },
+            ticks: { color: colors.text, precision: 0 },
+            title: { display: true, text: 'kg', color: colors.text },
           },
           temp: {
             display: hasTemperature,
@@ -318,7 +317,7 @@ export class ConsumptionChartManager {
             position: 'top',
             align: 'end',
             labels: {
-              color: TEXT_COLOR,
+              color: colors.text,
               usePointStyle: true,
               boxWidth: 8,
               boxHeight: 8,

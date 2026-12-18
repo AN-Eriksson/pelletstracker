@@ -20,7 +20,7 @@ export function HelpButton({ label, expanded, onToggle, controls }: Props) {
       aria-expanded={expanded}
       aria-controls={controls}
       className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full ${
-        expanded ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
+        expanded ? 'text-accent' : 'text-faint hover:text-secondary'
       }`}
     >
       <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-5 w-5">
@@ -47,7 +47,7 @@ export function HelpText({
     <div
       id={id}
       hidden={hidden}
-      className="px-4 py-3 text-sm text-gray-600 bg-blue-50 border-b border-gray-200"
+      className="px-4 py-3 text-sm text-secondary bg-info-bg border-b border-line"
     >
       {children}
     </div>
