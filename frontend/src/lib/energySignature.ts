@@ -45,6 +45,7 @@ export type WeekPoint = {
   monday: string; // of the first week
   isoWeek: number; // of the first week
   weeks: number; // 1, or more when empty weeks are merged with their neighbours
+  emptyWeeks: number; // cold weeks without pellets in it (see EMPTY_WEEK_BELOW_C)
   lastIsoWeek: number;
   season: number; // start year of the heating season the week's Thursday is in
   meanC: number;
@@ -117,6 +118,7 @@ export const weeklyPoints = (entries: Entry[], temperatures: DailyTemperature[])
       monday,
       isoWeek: isoWeek(monday),
       weeks: 1,
+      emptyWeeks: kg === 0 && tempSum / tempDays < EMPTY_WEEK_BELOW_C ? 1 : 0,
       lastIsoWeek: isoWeek(monday),
       season: seasonStartYear(addDays(monday, 3)),
       meanC: tempSum / tempDays,
@@ -160,6 +162,7 @@ export const mergeEmptyWeeks = (points: WeekPoint[]): { points: WeekPoint[]; mer
     result.push({
       ...block[0],
       weeks: block.reduce((a, p) => a + p.weeks, 0),
+      emptyWeeks: block.reduce((a, p) => a + p.emptyWeeks, 0),
       lastIsoWeek: block[block.length - 1].lastIsoWeek,
       meanC: block.reduce((a, p) => a + p.meanC * 7 * p.weeks, 0) / days,
       kgPerDay: block.reduce((a, p) => a + p.kgPerDay * 7 * p.weeks, 0) / days,
@@ -203,7 +206,13 @@ const fitAt = (points: WeekPoint[], breakpoint: number): Fit | null => {
   if (!(slope > 0)) return null;
 
   const sse = ys.reduce((a, y, i) => a + (y - base - slope * xs[i]) ** 2, 0);
-  return { base, slope, breakpoint, r2: syy > 0 ? 1 - sse / syy : 0, weeks: n };
+  return {
+    base,
+    slope,
+    breakpoint,
+    r2: syy > 0 ? 1 - sse / syy : 0,
+    weeks: points.reduce((a, p) => a + p.weeks, 0),
+  };
 };
 
 /** The best breakpoint between 8 and 20 °C; null with too few weeks or too little spread */
@@ -275,7 +284,7 @@ export type SignatureScope = 'recent' | 'all';
 
 export type Signature = {
   points: WeekPoint[]; // every point, for the chart
-  /** Cold weeks without pellets, merged with their neighbours (see EMPTY_WEEK_BELOW_C) */
+  /** Cold weeks without pellets in the weeks fitted on, merged with their neighbours */
   emptyColdWeeks: number;
   fit: Fit;
   fittedOn: string[]; // labels of the seasons the fit uses, newest first; empty = all
@@ -293,7 +302,7 @@ export const energySignature = (
   scope: SignatureScope,
   today: string,
 ): Signature | null => {
-  const { points, merged } = mergeEmptyWeeks(weeklyPoints(entries, temperatures));
+  const { points } = mergeEmptyWeeks(weeklyPoints(entries, temperatures));
 
   let used = points;
   let fittedOn: string[] = [];
@@ -312,7 +321,7 @@ export const energySignature = (
   if (!fit) return null;
   return {
     points,
-    emptyColdWeeks: merged,
+    emptyColdWeeks: used.reduce((a, p) => a + p.emptyWeeks, 0),
     fit,
     fittedOn,
     seasons: seasonFits(points, fit.breakpoint),

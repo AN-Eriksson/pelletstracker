@@ -41,6 +41,7 @@ const point = (meanC: number, kgPerDay: number, season = 2024): WeekPoint => ({
   monday: '2025-01-06',
   isoWeek: 2,
   weeks: 1,
+  emptyWeeks: 0,
   lastIsoWeek: 2,
   season,
   meanC,
@@ -86,6 +87,7 @@ describe('mergeEmptyWeeks', () => {
     monday,
     isoWeek: 0,
     weeks: 1,
+    emptyWeeks: kgPerDay === 0 && meanC < 10 ? 1 : 0,
     lastIsoWeek: 0,
     season: 2024,
     meanC,
@@ -112,6 +114,7 @@ describe('mergeEmptyWeeks', () => {
       ['2025-02-17', 1],
     ]);
     expect(merged[0].kgPerDay).toBe(16);
+    expect(merged.map(p => p.emptyWeeks)).toEqual([2, 0, 0]);
   });
 
   it('does not reach across a gap in the weeks', () => {
@@ -191,22 +194,26 @@ describe('energySignature', () => {
     const signature = energySignature(entries, temperatures, 'all', '2025-12-15')!;
 
     expect(signature.fittedOn).toEqual([]);
-    expect(signature.fit.weeks).toBe(signature.points.length);
+    expect(signature.fit.weeks).toBe(signature.points.reduce((a, p) => a + p.weeks, 0));
   });
 
   it('merges cold weeks without pellets with the weeks around them', () => {
-    // Three winter weeks (Monday 2024-01-08 to Sunday 2024-01-28) filled up on the Sunday before
+    // Three winter weeks (Monday 2023-01-09 to Sunday 2023-01-29) filled up on the Sunday before
     const ahead = entries
-      .filter(e => e.date >= '2024-01-08' && e.date <= '2024-01-28')
+      .filter(e => e.date >= '2023-01-09' && e.date <= '2023-01-29')
       .reduce((a, e) => a + e.amountKg, 0);
     const prefilled = entries
-      .filter(e => e.date < '2024-01-08' || e.date > '2024-01-28')
-      .map(e => (e.date === '2024-01-07' ? { ...e, amountKg: e.amountKg + ahead } : e));
+      .filter(e => e.date < '2023-01-09' || e.date > '2023-01-29')
+      .map(e => (e.date === '2023-01-08' ? { ...e, amountKg: e.amountKg + ahead } : e));
 
     const signature = energySignature(prefilled, temperatures, 'all', '2025-12-15')!;
 
     expect(signature.emptyColdWeeks).toBe(3);
-    const block = signature.points.find(p => p.monday === '2024-01-01')!;
+    // Season 2022/23 is not among the latest two whole seasons
+    expect(energySignature(prefilled, temperatures, 'recent', '2025-12-15')!.emptyColdWeeks).toBe(
+      0,
+    );
+    const block = signature.points.find(p => p.monday === '2023-01-02')!;
     expect(block).toMatchObject({ weeks: 5, isoWeek: 1, lastIsoWeek: 5 });
     expect(block.kgPerDay).toBeCloseTo(expectedKgPerDay(signature.fit, block.meanC), -1);
     expect(signature.fit.slope).toBeCloseTo(2, 1);
