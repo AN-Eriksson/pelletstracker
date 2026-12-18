@@ -13,6 +13,8 @@ import {
   Scenario,
   defaultHorizon,
   planOrder,
+  readOrderUnit,
+  saveOrderUnit,
 } from '../lib/orderPlanner';
 import { PALLET_KG, PALLET_SACKS, SACK_KG, formatKg } from '../lib/units';
 import { parseLocalDate, stripTimeFromDate } from '../utilities/dateUtils';
@@ -24,8 +26,6 @@ interface Props {
   temperatures: DailyTemperature[];
 }
 
-const UNIT_STORAGE_KEY = 'pelletstracker.orderUnit';
-
 const HORIZON_OPTIONS: Option<Horizon>[] = [
   { value: 'season', label: 'Resten av säsongen' },
   { value: 'nextSeason', label: 'Även nästa säsong' },
@@ -35,14 +35,6 @@ const UNIT_OPTIONS: Option<OrderUnit>[] = [
   { value: 'pallets', label: 'Pallar' },
   { value: 'bulk', label: 'Bulk (kg)' },
 ];
-
-const readUnit = (): OrderUnit => {
-  try {
-    return localStorage.getItem(UNIT_STORAGE_KEY) === 'bulk' ? 'bulk' : 'pallets';
-  } catch {
-    return 'pallets';
-  }
-};
 
 const number = (value: number, digits = 0) =>
   value.toLocaleString('sv-SE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -71,7 +63,7 @@ const lastsText = (scenario: Scenario) =>
 export default function OrderPlanner({ entries, deliveries, temperatures }: Props) {
   const today = stripTimeFromDate(new Date());
   const [horizon, setHorizon] = useState<Horizon>(() => defaultHorizon(today));
-  const [unit, setUnit] = useState<OrderUnit>(readUnit);
+  const [unit, setUnit] = useState<OrderUnit>(readOrderUnit);
   const helpId = useId();
   const [showHelp, setShowHelp] = useState(false);
 
@@ -86,11 +78,7 @@ export default function OrderPlanner({ entries, deliveries, temperatures }: Prop
 
   const changeUnit = (next: OrderUnit) => {
     setUnit(next);
-    try {
-      localStorage.setItem(UNIT_STORAGE_KEY, next);
-    } catch {
-      // Private mode etc.: the choice just is not remembered
-    }
+    saveOrderUnit(next);
   };
 
   return (

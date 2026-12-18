@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Entry } from '../types/Entry';
 import { parseLocalDate } from '../utilities/dateUtils';
 import { formatAsSacks, formatKg } from '../lib/units';
@@ -6,47 +6,79 @@ import { formatAsSacks, formatKg } from '../lib/units';
 interface Props {
   entries?: Entry[];
   onEdit: (entry: Entry) => void;
-  onImport: () => void;
+  title: string;
+  /** Rows per page; with onShowAll only the first page, without pages */
+  rows: number;
+  /** A "Visa alla" link in the header instead of pages (the short list on Idag) */
+  onShowAll?: () => void;
+  /** Import and export in the header (the full history under Mer) */
+  onImport?: () => void;
 }
-
-const MAX_ROWS = 5;
 
 /** All consumption, in the CSV format the import (and scripts/import_numbers_csv.py) reads */
 const CSV_EXPORT_URL = '/api/pellets/export.csv';
 
-export default function RecentInputsTable({ entries = [], onEdit, onImport }: Props) {
+export default function RecentInputsTable({
+  entries = [],
+  onEdit,
+  title,
+  rows,
+  onShowAll,
+  onImport,
+}: Props) {
+  const [page, setPage] = useState(0);
+
   const formatDate = (dateVal?: string | Date): string => {
     if (!dateVal) {
       return '';
     }
 
-    return parseLocalDate(dateVal).toLocaleDateString('sv-SE', {
+    const date = parseLocalDate(dateVal);
+    return date.toLocaleDateString('sv-SE', {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
+      // Older pages go back years
+      ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
     });
   };
+
+  const pages = Math.max(1, Math.ceil(entries.length / rows));
+  // A deleted entry can leave the last page empty: show the one before it
+  const currentPage = Math.min(page, pages - 1);
+  const firstRow = currentPage * rows;
 
   const latestEntries = useMemo(() => {
     return [...entries]
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, MAX_ROWS);
-  }, [entries]);
+      .slice(firstRow, firstRow + rows);
+  }, [entries, firstRow, rows]);
 
   return (
     <div className="bg-surface rounded shadow overflow-hidden">
       <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
-        <h2 className="text-lg font-semibold">Senaste förbrukning</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         <div className="-my-2 flex items-center gap-4">
+          {onShowAll && entries.length > rows && (
+            <button
+              type="button"
+              onClick={onShowAll}
+              className="flex min-h-11 items-center text-sm font-medium text-info hover:underline"
+            >
+              Visa alla
+            </button>
+          )}
           {/* Also with no entries: importing old data is what a new user may want first */}
-          <button
-            type="button"
-            onClick={onImport}
-            className="flex min-h-11 items-center text-sm font-medium text-info hover:underline"
-          >
-            Importera
-          </button>
-          {entries.length > 0 && (
+          {onImport && (
+            <button
+              type="button"
+              onClick={onImport}
+              className="flex min-h-11 items-center text-sm font-medium text-info hover:underline"
+            >
+              Importera
+            </button>
+          )}
+          {onImport && entries.length > 0 && (
             // A plain link: the browser downloads the file and sends the session cookie itself
             <a
               href={CSV_EXPORT_URL}
@@ -128,11 +160,52 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
             </table>
           </div>
 
-          <div className="px-4 py-2 text-xs text-muted border-t border-line">
-            Visar {latestEntries.length} av {entries.length}
-          </div>
+          {!onShowAll && (
+            <nav
+              aria-label="Sidor"
+              className="flex items-center justify-between gap-2 border-t border-line px-2 py-1 text-sm"
+            >
+              <PageButton
+                label="‹ Nyare"
+                disabled={currentPage === 0}
+                onClick={() => setPage(p => Math.max(Math.min(p, pages - 1) - 1, 0))}
+              />
+              <span className="text-xs text-muted tabular-nums">
+                {latestEntries.length === 1
+                  ? firstRow + 1
+                  : `${firstRow + 1}–${firstRow + latestEntries.length}`}{' '}
+                av {entries.length}
+              </span>
+              <PageButton
+                label="Äldre ›"
+                disabled={currentPage >= pages - 1}
+                onClick={() => setPage(p => Math.min(p + 1, pages - 1))}
+              />
+            </nav>
+          )}
         </>
       )}
     </div>
+  );
+}
+
+function PageButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="min-h-11 min-w-24 rounded-md px-3 font-medium text-info hover:bg-surface-hover disabled:text-faint disabled:hover:bg-transparent"
+    >
+      {label}
+    </button>
   );
 }

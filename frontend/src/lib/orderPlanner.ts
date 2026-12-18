@@ -236,3 +236,36 @@ export const planOrder = (
     cold: scenario(curves.cold),
   };
 };
+
+/** The order banner on Idag shows when the stock runs out within this many days */
+export const BANNER_DAYS_LEFT = 30;
+
+/**
+ * Which order the banner on Idag suggests, or null when it should not show: when the stock runs
+ * out within BANNER_DAYS_LEFT days (from the stock forecast), or from April to June, when the
+ * order for next season is usually placed. The banner also stays hidden when the suggestion is
+ * to order nothing.
+ */
+export const orderBannerHorizon = (today: string, daysLeft: number | null): Horizon | null => {
+  if (daysLeft !== null && daysLeft < BANNER_DAYS_LEFT) return defaultHorizon(today);
+  return defaultHorizon(today) === 'nextSeason' ? 'nextSeason' : null;
+};
+
+const ORDER_UNIT_KEY = 'pelletstracker.orderUnit';
+
+/** Pallets or bulk, as last picked on the order card */
+export const readOrderUnit = (): OrderUnit => {
+  try {
+    return localStorage.getItem(ORDER_UNIT_KEY) === 'bulk' ? 'bulk' : 'pallets';
+  } catch {
+    return 'pallets';
+  }
+};
+
+export const saveOrderUnit = (unit: OrderUnit) => {
+  try {
+    localStorage.setItem(ORDER_UNIT_KEY, unit);
+  } catch {
+    // Private mode etc.: the choice just is not remembered
+  }
+};
