@@ -8,6 +8,8 @@ interface Props {
   amount: string;
   onAmountChange: (amount: string) => void;
   quickPicks?: boolean; // 1–4 sack buttons, for daily consumption
+  min?: number; // smallest amount allowed, 1 by default
+  labels?: { sacks: string; kg: string };
 }
 
 const UNIT_OPTIONS: Option<Unit>[] = [
@@ -27,9 +29,11 @@ export default function AmountInput({
   amount,
   onAmountChange,
   quickPicks = false,
+  min = 1,
+  labels = { sacks: 'Antal säckar', kg: 'Mängd (kg)' },
 }: Props) {
   const amountId = useId();
-  const amountKg = amountToKg(amount, unit);
+  const amountKg = amountToKg(amount, unit, min);
   const showQuickPicks = quickPicks && unit === 'sacks';
 
   // The entered amount means something else in the other unit, so start over
@@ -42,7 +46,7 @@ export default function AmountInput({
     <div>
       <div className="flex items-center justify-between gap-2 mb-1">
         <label htmlFor={amountId} className="block text-sm font-medium text-body">
-          {unit === 'sacks' ? 'Antal säckar' : 'Mängd (kg)'}
+          {unit === 'sacks' ? labels.sacks : labels.kg}
         </label>
         {unit === 'sacks' && amountKg !== null && (
           <span className="text-xs text-muted tabular-nums">= {formatKg(amountKg)}</span>
@@ -74,7 +78,7 @@ export default function AmountInput({
             inputMode="numeric"
             value={amount}
             onChange={e => onAmountChange(e.target.value)}
-            min="1"
+            min={min}
             step="1"
             required
             className={`${showQuickPicks ? '' : 'flex-1 sm:flex-none'} w-20 min-h-11 px-3 py-2 bg-surface border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}

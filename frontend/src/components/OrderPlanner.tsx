@@ -1,10 +1,9 @@
 import React, { useId, useMemo, useState } from 'react';
 import { HelpButton, HelpText } from './HelpButton';
 import SegmentedControl, { Option } from './SegmentedControl';
-import { Delivery } from '../types/Delivery';
 import { Entry } from '../types/Entry';
 import { DailyTemperature } from '../types/Weather';
-import { computeInventory } from '../lib/inventory';
+import { Inventory } from '../lib/inventory';
 import {
   Horizon,
   OrderPlan,
@@ -22,7 +21,7 @@ import { BASE_TEMP_C } from '../lib/weather';
 
 interface Props {
   entries: Entry[];
-  deliveries: Delivery[];
+  inventory: Inventory | null;
   temperatures: DailyTemperature[];
 }
 
@@ -60,14 +59,13 @@ const lastsText = (scenario: Scenario) =>
  * How much to order now to last until the end of this (or next) heating season, from the user's
  * own seasons and weather. See lib/orderPlanner.ts for the model.
  */
-export default function OrderPlanner({ entries, deliveries, temperatures }: Props) {
+export default function OrderPlanner({ entries, inventory, temperatures }: Props) {
   const today = stripTimeFromDate(new Date());
   const [horizon, setHorizon] = useState<Horizon>(() => defaultHorizon(today));
   const [unit, setUnit] = useState<OrderUnit>(readOrderUnit);
   const helpId = useId();
   const [showHelp, setShowHelp] = useState(false);
 
-  const inventory = useMemo(() => computeInventory(entries, deliveries), [entries, deliveries]);
   const plan = useMemo(
     () => planOrder(entries, temperatures, inventory?.balanceKg ?? 0, horizon, unit, today),
     [entries, temperatures, inventory, horizon, unit, today],
