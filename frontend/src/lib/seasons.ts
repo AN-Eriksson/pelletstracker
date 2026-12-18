@@ -33,9 +33,9 @@ export const seasonStartYear = (date: string): number => {
 export const seasonLabel = (startYear: number): string =>
   `${startYear}/${String((startYear + 1) % 100).padStart(2, '0')}`;
 
-const seasonFrom = (startYear: number) =>
+export const seasonFrom = (startYear: number) =>
   `${startYear}-${String(SEASON_START_MONTH).padStart(2, '0')}-01`;
-const seasonTo = (startYear: number) => addDays(seasonFrom(startYear + 1), -1);
+export const seasonTo = (startYear: number) => addDays(seasonFrom(startYear + 1), -1);
 
 /** 0 on 1 July. A leap day moves the rest of that season one day on, which no chart will show */
 export const dayOfSeason = (date: string): number =>

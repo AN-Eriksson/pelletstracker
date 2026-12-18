@@ -1,6 +1,10 @@
 // One sack of pellets; entries are stored in kg and sacks are only an input/display unit
 export const SACK_KG = 16;
 
+// A pallet of sacks, as pellets are usually sold
+export const PALLET_SACKS = 52;
+export const PALLET_KG = PALLET_SACKS * SACK_KG;
+
 export type Unit = 'sacks' | 'kg';
 
 export const sacksToKg = (sacks: number) => sacks * SACK_KG;
