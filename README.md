@@ -11,6 +11,7 @@ The interface is in Swedish and built mobile first.
 - **Three tabs:** *Idag* (log sacks, the stock and when it runs out, this week's total, the average per day over 30 days, the latest entries, and an order reminder when the stock runs low or from April to June), *Statistik* (charts, weather, seasons) and *Mer* (stock and deliveries, the order suggestion, settings, all entries with import and export). The app always opens on Idag.
 - **Consumption chart:** one bar per day, week or month, with a rolling average and the mean outdoor temperature on a second axis. The period is 30 days, 3 months, 1 year or all time; the x-axis shows the year, so several heating seasons can be compared.
 - **Heating seasons (1 July – 30 June):** this season so far against the previous one up to the same day, in kg and in kg per degree day (so a colder winter is told apart from a house that burns more); the seasons' running totals of kg or degree days on top of each other; and a table per season with kg, sacks, degree days, kg per degree day and mean temperature.
+- **Energy signature:** one point per week (mean outdoor temperature against kg per day) with a fitted model of the house: the temperature it starts needing heat at, kg per day more for every degree colder, and the base load; plus the seasons compared at the same cold (kg per day at 0 °C). Fitted on the latest two whole seasons or on all weeks.
 - **What to order:** how many pallets (52 sacks) or kg of bulk to order now to last the rest of the season, or next season too (the default from April), for an average and a cold winter, minus the stock. Computed from a base load per day (July) plus kg per degree day from the latest two whole seasons, and the degree days of an average season day by day.
 - **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
@@ -188,7 +189,7 @@ Run a single test class with:
 ./gradlew test --tests 'me.andreaseriksson.pelletstracker.pellet.PelletControllerTest'
 ```
 
-Frontend tests (Vitest, `frontend/src/**/*.test.ts`) cover the season calculations in `lib/seasons.ts` and the order suggestion in `lib/orderPlanner.ts`:
+Frontend tests (Vitest, `frontend/src/**/*.test.ts`) cover the pure calculations in `frontend/src/lib` (seasons, order suggestion, energy signature, navigation):
 
 ```sh
 cd frontend
@@ -211,7 +212,7 @@ The image does not build the frontend; it uses the committed build in `src/main/
 
 - Stock counts, so the balance can be corrected against what is actually in the store.
 - Price per delivery, for the cost per heating season.
-- Energy signature: kg per day against the outdoor temperature, giving the base load and the temperature the house starts needing heat at (instead of a fixed 17 °C).
+- Use the energy signature's breakpoint for degree days (instead of a fixed 17 °C) and its model in the order suggestion and the stock forecast.
 - Stock forecast based on the weather forecast.
 - "Delete my account", and user administration.
 - More login providers (e.g. Google).
