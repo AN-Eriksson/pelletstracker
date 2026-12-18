@@ -17,6 +17,7 @@ import StationPicker from './components/StationPicker';
 import ImportDialog from './components/ImportDialog';
 import SeasonComparison from './components/SeasonComparison';
 import OrderPlanner from './components/OrderPlanner';
+import EnergySignature from './components/EnergySignature';
 import { Entry } from './types/Entry';
 import { Delivery } from './types/Delivery';
 import { DailyTemperature, WeatherSettings, WeatherStation } from './types/Weather';
@@ -414,6 +415,7 @@ export default function App() {
               settings={weatherSettings}
               onPickStation={() => setIsStationPickerOpen(true)}
             />
+            <EnergySignature entries={entries} temperatures={temperatures} />
             <SeasonComparison entries={entries} temperatures={temperatures} />
           </>
         )}
