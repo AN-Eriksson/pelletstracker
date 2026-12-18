@@ -1,14 +1,13 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { HelpButton, HelpText } from './HelpButton';
-import { Delivery } from '../types/Delivery';
-import { Entry } from '../types/Entry';
-import { FORECAST_WINDOW_DAYS, Inventory, computeInventory } from '../lib/inventory';
+import { FORECAST_WINDOW_DAYS, Inventory } from '../lib/inventory';
 import { formatAsSacks, formatKg } from '../lib/units';
 import { parseLocalDate } from '../utilities/dateUtils';
 
 interface Props {
-  entries: Entry[];
-  deliveries: Delivery[];
+  inventory: Inventory | null;
+  deliveryCount: number;
+  onChangeLevel: () => void;
 }
 
 // Below this many days left the forecast turns amber as a reminder to order
@@ -22,8 +21,7 @@ const formatDate = (date: string | Date, withYear = false) =>
     ...(withYear ? { year: 'numeric' } : {}),
   });
 
-export default function InventoryCard({ entries, deliveries }: Props) {
-  const inventory = useMemo(() => computeInventory(entries, deliveries), [entries, deliveries]);
+export default function InventoryCard({ inventory, deliveryCount, onChangeLevel }: Props) {
   const helpId = useId();
   const [showHelp, setShowHelp] = useState(false);
 
@@ -39,11 +37,20 @@ export default function InventoryCard({ entries, deliveries }: Props) {
             controls={helpId}
           />
         </div>
+        <button
+          type="button"
+          onClick={onChangeLevel}
+          className="min-h-11 px-2 text-sm font-medium text-accent hover:underline"
+        >
+          Ändra saldo
+        </button>
       </div>
       <HelpText id={helpId} hidden={!showHelp}>
         Pellets du har hemma. Lägg till varje leverans under Ny påfyllning, och första gången det du
         redan har. Saldot är alla påfyllningar minus förbrukningen sedan första påfyllningen.
-        Prognosen räknar med snittet för de senaste {FORECAST_WINDOW_DAYS} dagarna.
+        Stämmer det inte, t.ex. för att du skrotat blöta säckar, välj Ändra saldo och skriv hur
+        mycket som finns kvar: då räknas lagret från det i stället. Prognosen räknar med snittet för
+        de senaste {FORECAST_WINDOW_DAYS} dagarna.
       </HelpText>
 
       {!inventory ? (
@@ -69,8 +76,14 @@ export default function InventoryCard({ entries, deliveries }: Props) {
           </div>
 
           <div className="px-4 py-2 text-xs text-muted border-t border-line">
-            Räknat från {formatDate(inventory.since, true)} · {deliveries.length}{' '}
-            {deliveries.length === 1 ? 'påfyllning' : 'påfyllningar'}
+            {inventory.level ? (
+              <>Räknat från saldot {formatDate(inventory.since, true)}</>
+            ) : (
+              <>
+                Räknat från {formatDate(inventory.since, true)} · {deliveryCount}{' '}
+                {deliveryCount === 1 ? 'påfyllning' : 'påfyllningar'}
+              </>
+            )}
           </div>
         </>
       )}

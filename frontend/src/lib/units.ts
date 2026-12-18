@@ -30,8 +30,8 @@ export const formatAsSacks = (kg: number) => {
 /**
  * Converts a typed amount in the given unit to whole kg, or null when it is not a positive integer
  */
-export const amountToKg = (amount: string, unit: Unit): number | null => {
+export const amountToKg = (amount: string, unit: Unit, min = 1): number | null => {
   const parsed = parseInt(amount, 10);
-  if (Number.isNaN(parsed) || parsed < 1) return null;
+  if (Number.isNaN(parsed) || parsed < min) return null;
   return unit === 'sacks' ? sacksToKg(parsed) : parsed;
 };
