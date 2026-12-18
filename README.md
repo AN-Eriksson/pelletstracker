@@ -13,7 +13,7 @@ The interface is in Swedish and built mobile first.
 - **Heating seasons (1 July – 30 June):** this season so far against the previous one up to the same day, in kg and in kg per degree day (so a colder winter is told apart from a house that burns more); the seasons' running totals of kg or degree days on top of each other; and a table per season with kg, sacks, degree days, kg per degree day and mean temperature.
 - **Energy signature:** one point per week (mean outdoor temperature against kg per day) with a fitted model of the house: the temperature it starts needing heat at, kg per day more for every degree colder, and the base load; plus the seasons compared at the same cold (kg per day at 0 °C). Fitted on the latest two whole seasons or on all weeks.
 - **What to order:** how many pallets (52 sacks) or kg of bulk to order now to last the rest of the season, or next season too (the default from April), for an average and a cold winter, minus the stock. Computed from a base load per day (July) plus kg per degree day from the latest two whole seasons, and the degree days of an average season day by day.
-- **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
+- **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery; when it is wrong (wet sacks thrown out, a sack never logged), *Ändra saldo* sets how much is left on a day, and the balance is counted from the latest such level instead, showing the change against what the app expected. Deliveries and consumption are left as they are. The forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
 - **Dark mode:** follows the phone's or computer's setting, or is locked to light or dark with the switch in the header (remembered per browser).
 - **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
@@ -210,7 +210,6 @@ The image does not build the frontend; it uses the committed build in `src/main/
 
 ## Ideas for later
 
-- Stock counts, so the balance can be corrected against what is actually in the store.
 - Price per delivery, for the cost per heating season.
 - Use the energy signature's breakpoint for degree days (instead of a fixed 17 °C) and its model in the order suggestion and the stock forecast.
 - Stock forecast based on the weather forecast.

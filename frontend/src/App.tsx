@@ -6,6 +6,7 @@ import EditEntryModal from './components/EditEntryModal';
 import SiteHeader from './components/SiteHeader';
 import InventoryCard from './components/InventoryCard';
 import InventoryPanel from './components/InventoryPanel';
+import StockLevelDialog from './components/StockLevelDialog';
 import TabBar from './components/TabBar';
 import TodaySummary from './components/TodaySummary';
 import OrderBanner from './components/OrderBanner';
@@ -20,6 +21,7 @@ import OrderPlanner from './components/OrderPlanner';
 import EnergySignature from './components/EnergySignature';
 import { Entry } from './types/Entry';
 import { Delivery } from './types/Delivery';
+import { StockLevel } from './types/StockLevel';
 import { DailyTemperature, WeatherSettings, WeatherStation } from './types/Weather';
 import { CurrentUser, LoginOptions } from './types/Auth';
 import { ImportSummary } from './types/Import';
@@ -60,6 +62,9 @@ export default function App() {
   const [entryToEdit, setEntryToEdit] = useState<Entry | null>(null);
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [deliveryToEdit, setDeliveryToEdit] = useState<Delivery | null>(null);
+  const [stockLevels, setStockLevels] = useState<StockLevel[]>([]);
+  // The stock level dialog: 'new', a level to edit, or closed
+  const [levelToEdit, setLevelToEdit] = useState<StockLevel | 'new' | null>(null);
   const [weatherSettings, setWeatherSettings] = useState<WeatherSettings | null>(null);
   const [temperatures, setTemperatures] = useState<DailyTemperature[]>([]);
   const [isStationPickerOpen, setIsStationPickerOpen] = useState(false);
@@ -71,7 +76,10 @@ export default function App() {
   // Shown on the login screen until someone logs in, not again after a later logout
   const [loginError, setLoginError] = useState(gitHubLoginError);
   const [place, go] = usePlace();
-  const inventory = useMemo(() => computeInventory(entries, deliveries), [entries, deliveries]);
+  const inventory = useMemo(
+    () => computeInventory(entries, deliveries, stockLevels),
+    [entries, deliveries, stockLevels],
+  );
 
   useEffect(() => {
     authManager.setOnAuthChange(setUser);
@@ -147,6 +155,8 @@ export default function App() {
     setEntryToEdit(null);
     setDeliveries([]);
     setDeliveryToEdit(null);
+    setStockLevels([]);
+    setLevelToEdit(null);
     setWeatherSettings(null);
     setTemperatures([]);
     setIsStationPickerOpen(false);
@@ -159,9 +169,14 @@ export default function App() {
     setEntries(response.data);
   }, [api]);
 
+  // The stock: deliveries and the stock levels the user set
   const fetchDeliveries = useCallback(async () => {
-    const response = await api.get(`/api/deliveries`);
-    setDeliveries(response.data);
+    const [deliveryResponse, levelResponse] = await Promise.all([
+      api.get(`/api/deliveries`),
+      api.get(`/api/stock-levels`),
+    ]);
+    setDeliveries(deliveryResponse.data);
+    setStockLevels(levelResponse.data);
   }, [api]);
 
   const fetchWeather = useCallback(async () => {
@@ -305,6 +320,37 @@ export default function App() {
     }
   };
 
+  // The dialog stays open with a message when saving fails, so the input is not lost
+  const handleSaveLevel = async (level: StockLevel) => {
+    try {
+      const body = { date: level.date, amountKg: level.amountKg, note: level.note };
+      if (level.id) await api.put(`/api/stock-levels/${level.id}`, body);
+      else await api.post('/api/stock-levels', body);
+      setLevelToEdit(null);
+      await loadAllDeliveries();
+    } catch (err) {
+      showError(err, 'spara saldot');
+      if (errorStatus(err) === 404) {
+        setLevelToEdit(null);
+        await loadAllDeliveries();
+      }
+    }
+  };
+
+  const handleDeleteLevel = async (level: StockLevel) => {
+    try {
+      await api.delete(`/api/stock-levels/${level.id}`);
+      setLevelToEdit(null);
+      await loadAllDeliveries();
+    } catch (err) {
+      showError(err, 'ta bort saldot');
+      if (errorStatus(err) === 404) {
+        setLevelToEdit(null);
+        await loadAllDeliveries();
+      }
+    }
+  };
+
   const previewImport = async (csv: string): Promise<ImportSummary> => {
     try {
       const response = await api.post('/api/pellets/import/preview', { csv });
@@ -425,13 +471,20 @@ export default function App() {
         {place.tab === 'mer' && (
           <>
             <div id="lager" className="scroll-mt-4 space-y-4 sm:space-y-6">
-              <InventoryCard entries={entries} deliveries={deliveries} />
+              <InventoryCard
+                inventory={inventory}
+                deliveryCount={deliveries.length}
+                onChangeLevel={() => setLevelToEdit('new')}
+              />
               <InventoryPanel
+                entries={entries}
                 deliveries={deliveries}
+                levels={stockLevels}
                 onAddDelivery={addDelivery}
                 onEditDelivery={setDeliveryToEdit}
+                onEditLevel={setLevelToEdit}
               />
-              <OrderPlanner entries={entries} deliveries={deliveries} temperatures={temperatures} />
+              <OrderPlanner entries={entries} inventory={inventory} temperatures={temperatures} />
             </div>
             <section
               id="installningar"
@@ -483,6 +536,18 @@ export default function App() {
             loadStations={loadStations}
             onSelect={selectStation}
             onClose={() => setIsStationPickerOpen(false)}
+          />
+        )}
+
+        {levelToEdit && (
+          <StockLevelDialog
+            level={levelToEdit === 'new' ? null : levelToEdit}
+            entries={entries}
+            deliveries={deliveries}
+            levels={stockLevels}
+            onClose={() => setLevelToEdit(null)}
+            onSave={handleSaveLevel}
+            onDelete={handleDeleteLevel}
           />
         )}
 
