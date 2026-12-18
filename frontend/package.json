@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "format": "prettier --write \"src/**/*.{js,jsx,json,css,md}\"",
     "lint": "eslint \"src/**/*.{js,jsx}\"",
-    "lint:fix": "eslint --fix \"src/**/*.{js,jsx}\""
+    "lint:fix": "eslint --fix \"src/**/*.{js,jsx}\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/react": "^19.2.2",
@@ -25,7 +27,8 @@
     "prettier": "^3.6.2",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.9.3",
-    "vite": "^7.0.3"
+    "vite": "^7.0.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",
