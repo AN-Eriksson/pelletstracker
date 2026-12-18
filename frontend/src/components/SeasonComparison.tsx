@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { HelpButton, HelpText } from './HelpButton';
 import { Entry } from '../types/Entry';
 import { DailyTemperature } from '../types/Weather';
 import SegmentedControl, { Option } from './SegmentedControl';
@@ -13,6 +14,7 @@ import {
 } from '../lib/seasons';
 import { formatKg, kgToSacks } from '../lib/units';
 import { parseLocalDate, stripTimeFromDate } from '../utilities/dateUtils';
+import { BASE_TEMP_C } from '../lib/weather';
 
 type Props = {
   entries?: Entry[];
@@ -168,6 +170,8 @@ function SeasonTable({ seasons }: { seasons: SeasonSummary[] }) {
 export default function SeasonComparison({ entries = [], temperatures = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [metric, setMetric] = useState<SeasonMetric>('kg');
+  const helpId = useId();
+  const [showHelp, setShowHelp] = useState(false);
   const today = stripTimeFromDate(new Date());
   const hasTemperatures = temperatures.length > 0;
   const shownMetric: SeasonMetric = hasTemperatures ? metric : 'kg';
@@ -200,7 +204,15 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
     <div className="bg-white rounded shadow">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
         <div>
-          <h2 className="text-lg font-semibold">Säsonger</h2>
+          <div className="-my-2 flex items-center gap-1">
+            <h2 className="text-lg font-semibold">Säsonger</h2>
+            <HelpButton
+              label="Hur jämförs säsongerna?"
+              expanded={showHelp}
+              onToggle={() => setShowHelp(prev => !prev)}
+              controls={helpId}
+            />
+          </div>
           <p className="text-sm text-gray-500">Eldningssäsong 1 juli – 30 juni</p>
         </div>
         {hasTemperatures && (
@@ -212,6 +224,20 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
           />
         )}
       </div>
+      <HelpText id={helpId} hidden={!showHelp}>
+        <p>
+          En säsong går från 1 juli till 30 juni, så att hela vintern hamnar i samma säsong. Överst
+          jämförs säsongen hittills med förra säsongen fram till samma dag, räknat till den senaste
+          dagen du har loggat.
+        </p>
+        <p className="mt-2">
+          Graddagar mäter hur kallt det har varit: antal grader under {BASE_TEMP_C} °C för varje
+          dygn, lagt ihop. Kg per graddag jämför säsonger med olika väder; blir den lägre har huset
+          behövt mindre pellets för samma kyla. Diagrammet visar säsongernas förbrukning (eller
+          graddagar) sedan 1 juli ovanpå varandra; tryck på en säsong under diagrammet för att dölja
+          den.
+        </p>
+      </HelpText>
 
       {comparison ? (
         <Headline comparison={comparison} />
@@ -229,7 +255,7 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
       <p className="px-4 py-3 text-xs text-gray-500">
         {!hasTemperatures
           ? 'Välj en väderstation för att se graddagar och kg per graddag.'
-          : 'Graddagar räknas under 17 °C. Lägre kg per graddag betyder att huset behöver mindre pellets för samma kyla.'}
+          : 'Lägre kg per graddag betyder att huset behöver mindre pellets för samma kyla.'}
         {hasTemperatures &&
           seasons.some(s => s.degreeDays === null) &&
           ' "–" betyder att temperaturer saknas för en stor del av säsongen: välj väderstationen igen för att hämta dem.'}

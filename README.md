@@ -11,6 +11,7 @@ The interface is in Swedish and built mobile first.
 - **Statistics:** this week's total and the average per day over the last 30, 14, 7 and 3 days.
 - **Consumption chart:** one bar per day, week or month, with a rolling average and the mean outdoor temperature on a second axis. The period is 30 days, 3 months, 1 year or all time; the x-axis shows the year, so several heating seasons can be compared.
 - **Heating seasons (1 July – 30 June):** this season so far against the previous one up to the same day, in kg and in kg per degree day (so a colder winter is told apart from a house that burns more); the seasons' running totals of kg or degree days on top of each other; and a table per season with kg, sacks, degree days, kg per degree day and mean temperature.
+- **What to order:** how many pallets (52 sacks) or kg of bulk to order now to last the rest of the season, or next season too (the default from April), for an average and a cold winter, minus the stock. Computed from a base load per day (July) plus kg per degree day from the latest two whole seasons, and the degree days of an average season day by day.
 - **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
 - **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
@@ -186,7 +187,7 @@ Run a single test class with:
 ./gradlew test --tests 'me.andreaseriksson.pelletstracker.pellet.PelletControllerTest'
 ```
 
-Frontend tests (Vitest, `frontend/src/**/*.test.ts`) cover the season calculations in `lib/seasons.ts`:
+Frontend tests (Vitest, `frontend/src/**/*.test.ts`) cover the season calculations in `lib/seasons.ts` and the order suggestion in `lib/orderPlanner.ts`:
 
 ```sh
 cd frontend
