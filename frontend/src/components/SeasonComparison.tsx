@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useTheme } from '../lib/theme';
 import { HelpButton, HelpText } from './HelpButton';
 import { Entry } from '../types/Entry';
 import { DailyTemperature } from '../types/Weather';
@@ -82,9 +83,9 @@ function Headline({ comparison }: { comparison: ToDateComparison }) {
         perDegreeDayChange !== null &&
         degreeDays !== null &&
         previousDegreeDays && (
-          <p className="text-gray-600">
+          <p className="text-secondary">
             Per graddag: <span className="tabular-nums">{number(kgPerDegreeDay, 2)} kg</span> ·{' '}
-            <span className="font-semibold tabular-nums text-gray-900">
+            <span className="font-semibold tabular-nums text-ink">
               {percent(perDegreeDayChange)}
             </span>
             . Hittills {weatherWord(degreeDays, previousDegreeDays)} {previous}
@@ -111,7 +112,7 @@ function SeasonTable({ seasons }: { seasons: SeasonSummary[] }) {
       <table className="w-full text-sm tabular-nums">
         <caption className="sr-only">Förbrukning och väder per säsong, 1 juli – 30 juni</caption>
         <thead>
-          <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
+          <tr className="border-b border-line text-left text-xs text-muted">
             <th scope="col" className="px-4 py-2 font-medium">
               Säsong
             </th>
@@ -132,14 +133,14 @@ function SeasonTable({ seasons }: { seasons: SeasonSummary[] }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-line">
           {seasons.map(season => {
             const note = seasonNote(season);
             return (
               <tr key={season.startYear}>
                 <th scope="row" className="px-4 py-2 text-left font-medium">
                   {season.label}
-                  {note && <span className="block text-xs font-normal text-gray-500">{note}</span>}
+                  {note && <span className="block text-xs font-normal text-muted">{note}</span>}
                 </th>
                 <td className="px-2 py-2 text-right">{number(season.kg)}</td>
                 <td className="hidden px-2 py-2 text-right sm:table-cell">
@@ -169,6 +170,7 @@ function SeasonTable({ seasons }: { seasons: SeasonSummary[] }) {
  */
 export default function SeasonComparison({ entries = [], temperatures = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const theme = useTheme(); // the chart is drawn with the theme's colours
   const [metric, setMetric] = useState<SeasonMetric>('kg');
   const helpId = useId();
   const [showHelp, setShowHelp] = useState(false);
@@ -194,15 +196,15 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
     const manager = new SeasonChartManager(canvasRef.current);
     manager.render(series, shownMetric);
     return () => manager.destroy();
-  }, [series, shownMetric]);
+  }, [series, shownMetric, theme]);
 
   if (seasons.length === 0) {
     return null;
   }
 
   return (
-    <div className="bg-white rounded shadow">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
+    <div className="bg-surface rounded shadow">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div>
           <div className="-my-2 flex items-center gap-1">
             <h2 className="text-lg font-semibold">Säsonger</h2>
@@ -213,7 +215,7 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
               controls={helpId}
             />
           </div>
-          <p className="text-sm text-gray-500">Eldningssäsong 1 juli – 30 juni</p>
+          <p className="text-sm text-muted">Eldningssäsong 1 juli – 30 juni</p>
         </div>
         {hasTemperatures && (
           <SegmentedControl
@@ -242,7 +244,7 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
       {comparison ? (
         <Headline comparison={comparison} />
       ) : (
-        <p className="px-4 pt-3 text-sm text-gray-500">
+        <p className="px-4 pt-3 text-sm text-muted">
           Jämförelsen med förra säsongen kommer när det finns en hel säsong att jämföra med.
         </p>
       )}
@@ -252,7 +254,7 @@ export default function SeasonComparison({ entries = [], temperatures = [] }: Pr
       </div>
 
       <SeasonTable seasons={seasons} />
-      <p className="px-4 py-3 text-xs text-gray-500">
+      <p className="px-4 py-3 text-xs text-muted">
         {!hasTemperatures
           ? 'Välj en väderstation för att se graddagar och kg per graddag.'
           : 'Lägre kg per graddag betyder att huset behöver mindre pellets för samma kyla.'}

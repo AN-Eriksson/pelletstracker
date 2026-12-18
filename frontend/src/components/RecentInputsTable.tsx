@@ -34,15 +34,15 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
   }, [entries]);
 
   return (
-    <div className="bg-white rounded shadow overflow-hidden">
-      <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-4 py-3">
+    <div className="bg-surface rounded shadow overflow-hidden">
+      <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
         <h2 className="text-lg font-semibold">Senaste förbrukning</h2>
         <div className="-my-2 flex items-center gap-4">
           {/* Also with no entries: importing old data is what a new user may want first */}
           <button
             type="button"
             onClick={onImport}
-            className="flex min-h-11 items-center text-sm font-medium text-blue-700 hover:underline"
+            className="flex min-h-11 items-center text-sm font-medium text-info hover:underline"
           >
             Importera
           </button>
@@ -51,7 +51,7 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
             <a
               href={CSV_EXPORT_URL}
               download
-              className="flex min-h-11 items-center text-sm font-medium text-blue-700 hover:underline"
+              className="flex min-h-11 items-center text-sm font-medium text-info hover:underline"
             >
               Exportera
             </a>
@@ -60,28 +60,28 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
       </div>
 
       {entries.length === 0 ? (
-        <div className="px-4 py-6 text-sm text-gray-500">Inga poster ännu</div>
+        <div className="px-4 py-6 text-sm text-muted">Inga poster ännu</div>
       ) : (
         <>
           {/* Mobile: the whole row is the tap target */}
-          <ul className="divide-y divide-gray-200 sm:hidden">
+          <ul className="divide-y divide-line sm:hidden">
             {latestEntries.map(entry => (
               <li key={entry.id}>
                 <button
                   type="button"
                   onClick={() => onEdit(entry)}
                   aria-label={`Redigera ${formatDate(entry.date)}`}
-                  className="flex w-full min-h-14 items-center justify-between gap-4 px-4 py-2 text-left active:bg-gray-100"
+                  className="flex w-full min-h-14 items-center justify-between gap-4 px-4 py-2 text-left active:bg-surface-hover"
                 >
                   <span>{formatDate(entry.date)}</span>
                   <span className="flex items-center gap-3">
                     <span className="text-right tabular-nums">
                       {formatKg(entry.amountKg)}
-                      <span className="block text-xs text-gray-400">
+                      <span className="block text-xs text-faint">
                         {formatAsSacks(entry.amountKg)}
                       </span>
                     </span>
-                    <span aria-hidden="true" className="text-xl text-gray-400">
+                    <span aria-hidden="true" className="text-xl text-faint">
                       ›
                     </span>
                   </span>
@@ -92,32 +92,32 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
 
           <div className="hidden overflow-x-auto sm:block">
             <table className="min-w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-subtle">
                 <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Datum
                   </th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 py-2 text-right text-xs font-medium text-muted uppercase tracking-wider">
                     Mängd
                   </th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 py-2 text-right text-xs font-medium text-muted uppercase tracking-wider">
                     Åtgärder
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-line">
                 {latestEntries.map(entry => (
-                  <tr key={entry.id} className="hover:bg-gray-50">
+                  <tr key={entry.id} className="hover:bg-subtle">
                     <td className="px-4 py-2">{formatDate(entry.date)}</td>
                     <td className="px-4 py-2 text-right tabular-nums">
                       {formatKg(entry.amountKg)}
-                      <div className="text-xs text-gray-400">{formatAsSacks(entry.amountKg)}</div>
+                      <div className="text-xs text-faint">{formatAsSacks(entry.amountKg)}</div>
                     </td>
                     <td className="px-4 py-2 text-right">
                       <button
                         type="button"
                         onClick={() => onEdit(entry)}
-                        className="text-sm border border-gray-300 px-3 py-1 rounded hover:bg-gray-100"
+                        className="text-sm border border-line-strong px-3 py-1 rounded hover:bg-surface-hover"
                       >
                         Redigera
                       </button>
@@ -128,7 +128,7 @@ export default function RecentInputsTable({ entries = [], onEdit, onImport }: Pr
             </table>
           </div>
 
-          <div className="px-4 py-2 text-xs text-gray-500 border-t border-gray-200">
+          <div className="px-4 py-2 text-xs text-muted border-t border-line">
             Visar {latestEntries.length} av {entries.length}
           </div>
         </>

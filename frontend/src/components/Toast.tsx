@@ -38,8 +38,8 @@ export default function Toast({ notice, onDismiss }: Props) {
         <div
           className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-md border px-4 py-3 shadow-lg ${
             notice.kind === 'error'
-              ? 'border-red-200 bg-red-50 text-red-800'
-              : 'border-blue-200 bg-blue-50 text-blue-800'
+              ? 'border-danger-line bg-danger-bg text-danger-strong'
+              : 'border-info-line bg-info-bg text-info-strong'
           }`}
         >
           <p className="flex-1 py-1 text-sm">{notice.message}</p>

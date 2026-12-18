@@ -29,8 +29,8 @@ export default function WeatherCard({ entries, temperatures, settings, onPickSta
   const hasStation = settings?.stationId != null;
 
   return (
-    <section className="bg-white rounded shadow">
-      <div className="flex items-center justify-between gap-4 px-4 py-1 border-b border-gray-200">
+    <section className="bg-surface rounded shadow">
+      <div className="flex items-center justify-between gap-4 px-4 py-1 border-b border-line">
         <div className="flex items-center gap-1">
           <h2 className="text-lg font-semibold">Väder</h2>
           <HelpButton
@@ -44,7 +44,7 @@ export default function WeatherCard({ entries, temperatures, settings, onPickSta
           <button
             type="button"
             onClick={onPickStation}
-            className="min-h-11 px-4 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-100"
+            className="min-h-11 px-4 rounded-md border border-line-strong text-sm text-body hover:bg-surface-hover"
           >
             Byt station
           </button>
@@ -59,7 +59,7 @@ export default function WeatherCard({ entries, temperatures, settings, onPickSta
 
       {!hasStation ? (
         <div className="px-4 py-4 space-y-3">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-secondary">
             Välj en väderstation från SMHI för att jämföra förbrukningen med utetemperaturen.
           </p>
           <button
@@ -76,14 +76,14 @@ export default function WeatherCard({ entries, temperatures, settings, onPickSta
             {current?.kgPerDegreeDay != null ? (
               <CurrentPeriod current={current} previous={previous} />
             ) : (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-secondary">
                 {current
                   ? 'Det har varit för varmt för en jämförelse de senaste veckorna.'
                   : `Behöver minst två veckors förbrukning och temperaturer för en jämförelse.`}
               </p>
             )}
           </div>
-          <div className="px-4 py-2 text-xs text-gray-500 border-t border-gray-200">
+          <div className="px-4 py-2 text-xs text-muted border-t border-line">
             SMHI {settings?.stationName ?? `station ${settings?.stationId}`}
           </div>
         </>
@@ -110,14 +110,14 @@ function CurrentPeriod({
         <span className="text-3xl font-bold tabular-nums">
           {formatNumber(current.kgPerDegreeDay ?? 0, 2)}
         </span>
-        <span className="text-sm text-gray-600">kg per graddag</span>
+        <span className="text-sm text-secondary">kg per graddag</span>
       </div>
-      <p className="mt-1 text-sm text-gray-700">
+      <p className="mt-1 text-sm text-body">
         {shortDate(current.from)} – {shortDate(current.to)}: {formatKg(current.kg, 0)} på{' '}
         {formatNumber(current.degreeDays, 0)} graddagar, snitt {formatNumber(current.meanC)} °C
       </p>
       {previous?.kgPerDegreeDay != null && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-muted">
           Föregående {COMPARISON_DAYS / 7} veckor: {formatNumber(previous.kgPerDegreeDay, 2)} kg per
           graddag
           {change !== null && ` (${change > 0 ? '+' : ''}${formatNumber(change * 100, 0)} %)`}

@@ -41,11 +41,11 @@ export default function AmountInput({
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-1">
-        <label htmlFor={amountId} className="block text-sm font-medium text-gray-700">
+        <label htmlFor={amountId} className="block text-sm font-medium text-body">
           {unit === 'sacks' ? 'Antal säckar' : 'Mängd (kg)'}
         </label>
         {unit === 'sacks' && amountKg !== null && (
-          <span className="text-xs text-gray-500 tabular-nums">= {formatKg(amountKg)}</span>
+          <span className="text-xs text-muted tabular-nums">= {formatKg(amountKg)}</span>
         )}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -77,7 +77,7 @@ export default function AmountInput({
             min="1"
             step="1"
             required
-            className={`${showQuickPicks ? '' : 'flex-1 sm:flex-none'} w-20 min-h-11 px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+            className={`${showQuickPicks ? '' : 'flex-1 sm:flex-none'} w-20 min-h-11 px-3 py-2 bg-surface border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
           />
         </div>
       </div>

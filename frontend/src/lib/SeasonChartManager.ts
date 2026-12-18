@@ -1,9 +1,9 @@
 import Chart from 'chart.js/auto';
+import { chartColors } from './chartColors';
 import type { TooltipItem } from 'chart.js';
 import { SeasonMetric, SeasonSeries, addDays } from './seasons';
 import { formatAsSacks, formatKg } from './units';
 
-const CURRENT_COLOR = '#2563eb'; // blue-600, as the consumption chart's bars
 // Earlier seasons, newest first: distinct but quieter than the running one
 const EARLIER_COLORS = [
   '#d97706',
@@ -14,8 +14,6 @@ const EARLIER_COLORS = [
   '#65a30d',
   '#78716c',
 ];
-const TEXT_COLOR = '#6b7280'; // gray-500
-const GRID_COLOR = '#e5e7eb'; // gray-200
 
 // First day of each month counted from 1 July (a year without 29 February)
 const MONTH_STARTS = [0, 31, 62, 92, 123, 153, 184, 215, 243, 274, 304, 335];
@@ -47,11 +45,12 @@ export class SeasonChartManager {
   constructor(private readonly canvas: HTMLCanvasElement) {}
 
   render(series: SeasonSeries[], metric: SeasonMetric) {
+    const colors = chartColors();
     this.destroy();
 
     let earlier = 0;
     const datasets = series.map(s => {
-      const color = s.running ? CURRENT_COLOR : EARLIER_COLORS[earlier++ % EARLIER_COLORS.length];
+      const color = s.running ? colors.bar : EARLIER_COLORS[earlier++ % EARLIER_COLORS.length];
       return {
         label: s.running ? `${s.label} (pågår)` : s.label,
         data: s.points,
@@ -81,9 +80,9 @@ export class SeasonChartManager {
             type: 'linear',
             min: 0,
             max: 364,
-            grid: { color: GRID_COLOR },
+            grid: { color: colors.grid },
             ticks: {
-              color: TEXT_COLOR,
+              color: colors.text,
               autoSkip: true,
               maxRotation: 0,
               // A linear axis passes the tick's value, here a month start
@@ -97,9 +96,9 @@ export class SeasonChartManager {
           },
           y: {
             beginAtZero: true,
-            grid: { color: GRID_COLOR },
+            grid: { color: colors.grid },
             ticks: {
-              color: TEXT_COLOR,
+              color: colors.text,
               callback: value =>
                 Number(value).toLocaleString('sv-SE') + (metric === 'kg' ? ' kg' : ''),
             },
@@ -108,7 +107,7 @@ export class SeasonChartManager {
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { color: TEXT_COLOR, boxWidth: 14, boxHeight: 2, usePointStyle: false },
+            labels: { color: colors.text, boxWidth: 14, boxHeight: 2, usePointStyle: false },
           },
           tooltip: {
             callbacks: {

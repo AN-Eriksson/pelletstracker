@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../lib/theme';
 import { ChartRange, ChartView, ConsumptionChartManager } from '../lib/ConsumptionChartManager';
 import { Entry } from '../types/Entry';
 import { DailyTemperature } from '../types/Weather';
@@ -64,6 +65,7 @@ const describe = (view: ChartView, range: ChartRange, entries: Entry[]): string 
 
 export default function ConsumptionChart({ entries = [], temperatures = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const theme = useTheme(); // the chart is drawn with the theme's colours
   const [view, setView] = useState<ChartView>('week');
   const [range, setRange] = useState<ChartRange>('3m');
   const hasEntries = entries.length > 0;
@@ -79,19 +81,19 @@ export default function ConsumptionChart({ entries = [], temperatures = [] }: Pr
     const manager = new ConsumptionChartManager(canvasRef.current);
     manager.render(entries, view, range, temperatures);
     return () => manager.destroy();
-  }, [entries, view, range, temperatures]);
+  }, [entries, view, range, temperatures, theme]);
 
   return (
-    <div className="bg-white rounded shadow">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-200">
+    <div className="bg-surface rounded shadow">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-line">
         <div>
           <h2 className="text-lg font-semibold">Förbrukning</h2>
-          {hasEntries && <p className="text-sm text-gray-500">{describe(view, range, entries)}</p>}
+          {hasEntries && <p className="text-sm text-muted">{describe(view, range, entries)}</p>}
         </div>
         {hasEntries && (
           <div className="flex flex-wrap gap-x-3 gap-y-2">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-gray-500" aria-hidden="true">
+              <span className="text-xs text-muted" aria-hidden="true">
                 En stapel per
               </span>
               <SegmentedControl
@@ -102,7 +104,7 @@ export default function ConsumptionChart({ entries = [], temperatures = [] }: Pr
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-gray-500" aria-hidden="true">
+              <span className="text-xs text-muted" aria-hidden="true">
                 Tidsperiod
               </span>
               <SegmentedControl
@@ -121,7 +123,7 @@ export default function ConsumptionChart({ entries = [], temperatures = [] }: Pr
           <canvas ref={canvasRef} role="img" aria-label={ARIA_LABEL[view]} />
         </div>
       ) : (
-        <div className="px-4 py-6 text-sm text-gray-500">Inga poster ännu</div>
+        <div className="px-4 py-6 text-sm text-muted">Inga poster ännu</div>
       )}
     </div>
   );

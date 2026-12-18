@@ -13,7 +13,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pellets" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#fbf7f1" />
+  <!-- iOS colours the status bar from these; they follow the system setting, not the in-app switch -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf7f1" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#030712" />
+
+  <!-- Dark mode before the app loads, so a dark start does not flash white (see src/lib/theme.ts) -->
+  <script>
+    try {
+      var theme = localStorage.getItem('pelletstracker.theme');
+      if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
 
 <body>
