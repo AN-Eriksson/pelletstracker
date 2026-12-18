@@ -82,25 +82,25 @@ const EditEntryModal = ({ entry, onClose, onSave, onDelete, title = 'Redigera po
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
       <form
         onSubmit={handleSave}
-        className="relative z-10 w-full max-h-[90dvh] overflow-y-auto bg-white rounded-t-2xl shadow-lg p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-md sm:mx-4 sm:rounded-md sm:pb-6"
+        className="relative z-10 w-full max-h-[90dvh] overflow-y-auto bg-surface rounded-t-2xl shadow-lg p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-md sm:mx-4 sm:rounded-md sm:pb-6"
       >
         <h3 id={titleId} className="text-lg font-semibold mb-4">
           {title}
         </h3>
 
         <label className="block mb-3">
-          <div className="text-xs text-gray-600 mb-1">Datum</div>
+          <div className="text-xs text-secondary mb-1">Datum</div>
           <input
             type="date"
             value={date}
             onChange={e => setDate(e.target.value)}
-            className="w-full min-h-11 bg-white border border-gray-300 rounded px-3 py-2"
+            className="w-full min-h-11 bg-surface border border-line-strong rounded px-3 py-2"
             required
           />
         </label>
 
         <label className="block mb-4">
-          <div className="flex justify-between text-xs text-gray-600 mb-1">
+          <div className="flex justify-between text-xs text-secondary mb-1">
             <span>Mängd (kg)</span>
             {Number(amountKg) > 0 && (
               <span className="tabular-nums">{formatAsSacks(Number(amountKg))}</span>
@@ -113,7 +113,7 @@ const EditEntryModal = ({ entry, onClose, onSave, onDelete, title = 'Redigera po
             step="1"
             value={amountKg}
             onChange={e => setAmountKg(e.target.value)}
-            className="w-full min-h-11 bg-white border border-gray-300 rounded px-3 py-2"
+            className="w-full min-h-11 bg-surface border border-line-strong rounded px-3 py-2"
             required
           />
         </label>
@@ -123,14 +123,14 @@ const EditEntryModal = ({ entry, onClose, onSave, onDelete, title = 'Redigera po
             <button
               type="submit"
               disabled={busy}
-              className={`flex-1 min-h-11 text-white px-4 py-2 rounded sm:flex-none ${busy ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
+              className={`flex-1 min-h-11 text-white px-4 py-2 rounded sm:flex-none ${busy ? 'bg-disabled' : 'bg-blue-600 hover:bg-blue-700'}`}
             >
               {busy ? 'Sparar…' : 'Spara'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 min-h-11 border border-gray-300 px-4 py-2 rounded hover:bg-gray-100 sm:flex-none"
+              className="flex-1 min-h-11 border border-line-strong px-4 py-2 rounded hover:bg-surface-hover sm:flex-none"
             >
               Avbryt
             </button>
@@ -140,7 +140,7 @@ const EditEntryModal = ({ entry, onClose, onSave, onDelete, title = 'Redigera po
             type="button"
             onClick={handleDelete}
             disabled={busy}
-            className="min-h-11 text-red-600 border border-red-600 px-3 py-2 rounded hover:bg-red-50 sm:min-h-0 sm:py-1"
+            className="min-h-11 text-danger-solid border border-danger-solid px-3 py-2 rounded hover:bg-danger-bg sm:min-h-0 sm:py-1"
           >
             Ta bort
           </button>

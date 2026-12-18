@@ -94,8 +94,8 @@ export default function OrderPlanner({ entries, deliveries, temperatures }: Prop
   };
 
   return (
-    <section className="bg-white rounded shadow">
-      <div className="flex items-center gap-1 px-4 py-1 border-b border-gray-200">
+    <section className="bg-surface rounded shadow">
+      <div className="flex items-center gap-1 px-4 py-1 border-b border-line">
         <h2 className="text-lg font-semibold">Beställa pellets</h2>
         <HelpButton
           label="Hur räknas beställningsförslaget?"
@@ -132,7 +132,7 @@ export default function OrderPlanner({ entries, deliveries, temperatures }: Prop
 
       <Suggestion plan={plan} unit={unit} />
 
-      <div className="px-4 py-2 text-xs text-gray-500 border-t border-gray-200">
+      <div className="px-4 py-2 text-xs text-muted border-t border-line">
         Räknat på{' '}
         {plan.model.baseKgPerDay >= 0.05 && `${number(plan.model.baseKgPerDay, 1)} kg/dag + `}
         {number(plan.model.kgPerDegreeDay, 2)} kg per graddag ({plan.model.from.join(', ')}) och
@@ -147,7 +147,7 @@ export default function OrderPlanner({ entries, deliveries, temperatures }: Prop
 function Suggestion({ plan, unit }: { plan: OrderPlan; unit: OrderUnit }) {
   const { normal, cold, until, stockKg } = plan;
   const needLine = (
-    <p className="text-xs text-gray-500">
+    <p className="text-xs text-muted">
       Behov till {formatDate(until)}: ca {formatKg(Math.round(normal.needKg / 10) * 10, 0)} (
       {formatKg(Math.round(cold.needKg / 10) * 10, 0)} vid kall vinter) · i lager idag:{' '}
       {formatKg(stockKg, 0)}
@@ -158,7 +158,7 @@ function Suggestion({ plan, unit }: { plan: OrderPlan; unit: OrderUnit }) {
     return (
       <div className="space-y-1 px-4 py-4 text-sm">
         <p className="text-lg font-semibold">Ingen beställning behövs</p>
-        <p className="text-gray-700">
+        <p className="text-body">
           Lagret räcker till {lastsText(normal)} med en normal vinter
           {cold.order.kg > 0
             ? `, men en kall vinter kan kräva ${orderText(cold, unit)}.`
@@ -173,12 +173,12 @@ function Suggestion({ plan, unit }: { plan: OrderPlan; unit: OrderUnit }) {
     <div className="space-y-1 px-4 py-4 text-sm">
       <p className="text-lg">
         <span className="font-semibold">Beställ {orderText(normal, unit)}</span>{' '}
-        <span className="text-gray-600">för en normal vinter</span>
+        <span className="text-secondary">för en normal vinter</span>
       </p>
-      <p className="text-gray-700">
+      <p className="text-body">
         Kall vinter: {cold.order.kg === normal.order.kg ? 'samma' : orderText(cold, unit)}
       </p>
-      <p className="text-gray-700">
+      <p className="text-body">
         Med beställningen räcker lagret till {lastsText(normal)} (normal vinter).
       </p>
       {needLine}

@@ -29,8 +29,8 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
   const [showHelp, setShowHelp] = useState(false);
 
   return (
-    <section className="bg-white rounded shadow">
-      <div className="flex items-center justify-between gap-4 px-4 py-1 border-b border-gray-200">
+    <section className="bg-surface rounded shadow">
+      <div className="flex items-center justify-between gap-4 px-4 py-1 border-b border-line">
         <div className="flex items-center gap-1">
           <h2 className="text-lg font-semibold">Lager</h2>
           <HelpButton
@@ -43,7 +43,7 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
         <button
           type="button"
           onClick={onEdit}
-          className="min-h-11 px-4 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-100"
+          className="min-h-11 px-4 rounded-md border border-line-strong text-sm text-body hover:bg-surface-hover"
         >
           Redigera
         </button>
@@ -55,7 +55,7 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
       </HelpText>
 
       {!inventory ? (
-        <p className="px-4 py-4 text-sm text-gray-600">
+        <p className="px-4 py-4 text-sm text-secondary">
           Lägg till en påfyllning under Redigera för att se lagersaldo och när pelletsen tar slut.
           Börjar du nu, lägg in det du har hemma som första påfyllning.
         </p>
@@ -67,7 +67,7 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
                 {formatKg(Math.max(inventory.balanceKg, 0), 0)}
               </div>
               {inventory.balanceKg > 0 && (
-                <div className="text-sm text-gray-500 tabular-nums">
+                <div className="text-sm text-muted tabular-nums">
                   {formatAsSacks(inventory.balanceKg)}
                 </div>
               )}
@@ -76,7 +76,7 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
             <Forecast inventory={inventory} />
           </div>
 
-          <div className="px-4 py-2 text-xs text-gray-500 border-t border-gray-200">
+          <div className="px-4 py-2 text-xs text-muted border-t border-line">
             Räknat från {formatDate(inventory.since, true)} · {deliveries.length}{' '}
             {deliveries.length === 1 ? 'påfyllning' : 'påfyllningar'}
           </div>
@@ -89,7 +89,7 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
 function Forecast({ inventory }: { inventory: Inventory }) {
   if (inventory.balanceKg <= 0) {
     return (
-      <p className="mt-2 text-sm font-medium text-red-700">
+      <p className="mt-2 text-sm font-medium text-danger">
         Lagret är slut enligt loggen. Lägg till en påfyllning.
       </p>
     );
@@ -97,7 +97,7 @@ function Forecast({ inventory }: { inventory: Inventory }) {
 
   if (inventory.daysLeft === null || !inventory.emptyDate || inventory.dailyAverageKg === null) {
     return (
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-sm text-secondary">
         Ingen förbrukning de senaste {FORECAST_WINDOW_DAYS} dagarna att göra en prognos på.
       </p>
     );
@@ -106,11 +106,11 @@ function Forecast({ inventory }: { inventory: Inventory }) {
   const warn = inventory.daysLeft <= ORDER_WARNING_DAYS;
   return (
     <div className="mt-2 text-sm">
-      <p className={warn ? 'font-medium text-amber-700' : 'text-gray-700'}>
+      <p className={warn ? 'font-medium text-warn' : 'text-body'}>
         {warn ? 'Dags att beställa – räcker' : 'Räcker'} till ca {formatDate(inventory.emptyDate)} (
         {inventory.daysLeft} {inventory.daysLeft === 1 ? 'dag' : 'dagar'})
       </p>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted">
         Snitt {formatKg(inventory.dailyAverageKg)}/dag de senaste {FORECAST_WINDOW_DAYS} dagarna
       </p>
     </div>

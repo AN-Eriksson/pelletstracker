@@ -29,7 +29,7 @@ export default function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={`${fullWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex'} rounded-md border border-gray-300 bg-white`}
+      className={`${fullWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex'} rounded-md border border-line-strong bg-surface`}
     >
       {options.map(option => (
         <button
@@ -38,7 +38,7 @@ export default function SegmentedControl<T extends string>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={`${SIZE_CLASSES[size]} ${fullWidth ? 'flex-1 sm:flex-none' : ''} px-3 text-sm first:rounded-l-md last:rounded-r-md ${
-            option.value === value ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
+            option.value === value ? 'bg-blue-600 text-white' : 'text-body hover:bg-surface-hover'
           }`}
         >
           {option.label}
