@@ -2,11 +2,16 @@ import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import PelletInputForm from './components/PelletInputForm';
 import RecentInputsTable from './components/RecentInputsTable';
 import ConsumptionChart from './components/ConsumptionChart';
-import Statistics from './components/Statistics';
 import EditEntryModal from './components/EditEntryModal';
 import SiteHeader from './components/SiteHeader';
 import InventoryCard from './components/InventoryCard';
-import InventorySheet from './components/InventorySheet';
+import InventoryPanel from './components/InventoryPanel';
+import TabBar from './components/TabBar';
+import TodaySummary from './components/TodaySummary';
+import OrderBanner from './components/OrderBanner';
+import SettingsSection from './components/SettingsSection';
+import { startOnToday, usePlace } from './lib/navigation';
+import { computeInventory } from './lib/inventory';
 import WeatherCard from './components/WeatherCard';
 import StationPicker from './components/StationPicker';
 import ImportDialog from './components/ImportDialog';
@@ -47,13 +52,13 @@ function takeGitHubLoginError(): string | null {
 
 // Once, when the page loads (not in a useState initializer, which StrictMode runs twice)
 const gitHubLoginError = takeGitHubLoginError();
+startOnToday();
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [entryToEdit, setEntryToEdit] = useState<Entry | null>(null);
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [deliveryToEdit, setDeliveryToEdit] = useState<Delivery | null>(null);
-  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
   const [weatherSettings, setWeatherSettings] = useState<WeatherSettings | null>(null);
   const [temperatures, setTemperatures] = useState<DailyTemperature[]>([]);
   const [isStationPickerOpen, setIsStationPickerOpen] = useState(false);
@@ -64,6 +69,8 @@ export default function App() {
   const [loginOptions, setLoginOptions] = useState<LoginOptions | null>(null);
   // Shown on the login screen until someone logs in, not again after a later logout
   const [loginError, setLoginError] = useState(gitHubLoginError);
+  const [place, go] = usePlace();
+  const inventory = useMemo(() => computeInventory(entries, deliveries), [entries, deliveries]);
 
   useEffect(() => {
     authManager.setOnAuthChange(setUser);
@@ -139,7 +146,6 @@ export default function App() {
     setEntryToEdit(null);
     setDeliveries([]);
     setDeliveryToEdit(null);
-    setIsInventoryOpen(false);
     setWeatherSettings(null);
     setTemperatures([]);
     setIsStationPickerOpen(false);
@@ -265,7 +271,7 @@ export default function App() {
       await api.post('/api/deliveries', { date, amountKg });
     } catch (err) {
       showError(err, 'spara påfyllningen');
-      throw err; // rethrow so InventorySheet keeps the input
+      throw err; // rethrow so InventoryPanel keeps the input
     }
     await loadAllDeliveries();
   };
@@ -366,34 +372,91 @@ export default function App() {
   }
 
   return (
-    // Mobile: cards straight on the page background. From sm: the whole app sits in one white card
-    <div className="max-w-4xl mx-auto p-4 pb-8 sm:my-6 sm:p-6 sm:bg-surface sm:rounded-lg sm:shadow-md">
+    // Mobile: cards straight on the page background, room at the bottom for the tab bar.
+    // From sm: the whole app sits in one card, with the tabs under the logo
+    <div className="max-w-4xl mx-auto p-4 pb-24 sm:my-6 sm:p-6 sm:bg-surface sm:rounded-lg sm:shadow-md">
       <Toast notice={notice} onDismiss={dismissNotice} />
-      <SiteHeader displayName={user?.displayName} onLogout={handleLogout} />
+      <SiteHeader />
+      <TabBar tab={place.tab} onChange={tab => go(tab)} />
 
       <main className="space-y-4 sm:space-y-6">
-        {/* Most used first: log sacks, then the stock, this week's numbers, weather, the trend and the history */}
-        <PelletInputForm onAddEntry={addEntry} />
-        <InventoryCard
-          entries={entries}
-          deliveries={deliveries}
-          onEdit={() => setIsInventoryOpen(true)}
-        />
-        <OrderPlanner entries={entries} deliveries={deliveries} temperatures={temperatures} />
-        <Statistics entries={entries} />
-        <WeatherCard
-          entries={entries}
-          temperatures={temperatures}
-          settings={weatherSettings}
-          onPickStation={() => setIsStationPickerOpen(true)}
-        />
-        <ConsumptionChart entries={entries} temperatures={temperatures} />
-        <SeasonComparison entries={entries} temperatures={temperatures} />
-        <RecentInputsTable
-          entries={entries}
-          onEdit={openEdit}
-          onImport={() => setIsImportOpen(true)}
-        />
+        {/* Idag: what is done every day. Log sacks, glance at the stock and the week, fix a typo */}
+        {place.tab === 'idag' && (
+          <>
+            <PelletInputForm onAddEntry={addEntry} />
+            <OrderBanner
+              entries={entries}
+              temperatures={temperatures}
+              inventory={inventory}
+              onOpen={() => go('mer', 'lager')}
+            />
+            <TodaySummary
+              entries={entries}
+              inventory={inventory}
+              onOpenStock={() => go('mer', 'lager')}
+            />
+            <RecentInputsTable
+              entries={entries}
+              onEdit={openEdit}
+              title="Senaste förbrukning"
+              rows={3}
+              onShowAll={() => go('mer', 'historik')}
+            />
+          </>
+        )}
+
+        {place.tab === 'statistik' && (
+          <>
+            <ConsumptionChart entries={entries} temperatures={temperatures} />
+            <WeatherCard
+              entries={entries}
+              temperatures={temperatures}
+              settings={weatherSettings}
+              onPickStation={() => setIsStationPickerOpen(true)}
+            />
+            <SeasonComparison entries={entries} temperatures={temperatures} />
+          </>
+        )}
+
+        {/* Mer: what is done now and then. The stock and orders, settings, and all entries last,
+            since that list is long */}
+        {place.tab === 'mer' && (
+          <>
+            <div id="lager" className="scroll-mt-4 space-y-4 sm:space-y-6">
+              <InventoryCard entries={entries} deliveries={deliveries} />
+              <InventoryPanel
+                deliveries={deliveries}
+                onAddDelivery={addDelivery}
+                onEditDelivery={setDeliveryToEdit}
+              />
+              <OrderPlanner entries={entries} deliveries={deliveries} temperatures={temperatures} />
+            </div>
+            <section
+              id="installningar"
+              aria-labelledby="installningar-rubrik"
+              className="scroll-mt-4"
+            >
+              <h2 id="installningar-rubrik" className="mb-2 px-1 text-lg font-semibold">
+                Inställningar
+              </h2>
+              <SettingsSection
+                weatherSettings={weatherSettings}
+                onPickStation={() => setIsStationPickerOpen(true)}
+                displayName={user?.displayName}
+                onLogout={handleLogout}
+              />
+            </section>
+            <div id="historik" className="scroll-mt-4">
+              <RecentInputsTable
+                entries={entries}
+                onEdit={openEdit}
+                title="Alla poster"
+                rows={10}
+                onImport={() => setIsImportOpen(true)}
+              />
+            </div>
+          </>
+        )}
 
         {entryToEdit && (
           <EditEntryModal
@@ -421,16 +484,6 @@ export default function App() {
           />
         )}
 
-        {isInventoryOpen && (
-          <InventorySheet
-            deliveries={deliveries}
-            onAddDelivery={addDelivery}
-            onEditDelivery={setDeliveryToEdit}
-            onClose={() => setIsInventoryOpen(false)}
-          />
-        )}
-
-        {/* Rendered after the sheet so it opens on top of it */}
         {deliveryToEdit && (
           <EditEntryModal
             entry={deliveryToEdit}

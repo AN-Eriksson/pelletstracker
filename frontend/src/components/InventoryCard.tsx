@@ -9,7 +9,6 @@ import { parseLocalDate } from '../utilities/dateUtils';
 interface Props {
   entries: Entry[];
   deliveries: Delivery[];
-  onEdit: () => void;
 }
 
 // Below this many days left the forecast turns amber as a reminder to order
@@ -23,7 +22,7 @@ const formatDate = (date: string | Date, withYear = false) =>
     ...(withYear ? { year: 'numeric' } : {}),
   });
 
-export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
+export default function InventoryCard({ entries, deliveries }: Props) {
   const inventory = useMemo(() => computeInventory(entries, deliveries), [entries, deliveries]);
   const helpId = useId();
   const [showHelp, setShowHelp] = useState(false);
@@ -40,24 +39,17 @@ export default function InventoryCard({ entries, deliveries, onEdit }: Props) {
             controls={helpId}
           />
         </div>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="min-h-11 px-4 rounded-md border border-line-strong text-sm text-body hover:bg-surface-hover"
-        >
-          Redigera
-        </button>
       </div>
       <HelpText id={helpId} hidden={!showHelp}>
-        Pellets du har hemma. Lägg till varje leverans under Redigera, och första gången det du
+        Pellets du har hemma. Lägg till varje leverans under Ny påfyllning, och första gången det du
         redan har. Saldot är alla påfyllningar minus förbrukningen sedan första påfyllningen.
         Prognosen räknar med snittet för de senaste {FORECAST_WINDOW_DAYS} dagarna.
       </HelpText>
 
       {!inventory ? (
         <p className="px-4 py-4 text-sm text-secondary">
-          Lägg till en påfyllning under Redigera för att se lagersaldo och när pelletsen tar slut.
-          Börjar du nu, lägg in det du har hemma som första påfyllning.
+          Lägg till en påfyllning nedan för att se lagersaldo och när pelletsen tar slut. Börjar du
+          nu, lägg in det du har hemma som första påfyllning.
         </p>
       ) : (
         <>

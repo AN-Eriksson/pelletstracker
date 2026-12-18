@@ -8,7 +8,7 @@ The interface is in Swedish and built mobile first.
 
 - **Log consumption** per day in sacks (16 kg) or kg, with "Idag / Igår" date shortcuts. Logging again for the same date adds to that day's total.
 - **Edit or delete** earlier entries from the list of recent entries.
-- **Statistics:** this week's total and the average per day over the last 30, 14, 7 and 3 days.
+- **Three tabs:** *Idag* (log sacks, the stock and when it runs out, this week's total, the average per day over 30 days, the latest entries, and an order reminder when the stock runs low or from April to June), *Statistik* (charts, weather, seasons) and *Mer* (stock and deliveries, the order suggestion, settings, all entries with import and export). The app always opens on Idag.
 - **Consumption chart:** one bar per day, week or month, with a rolling average and the mean outdoor temperature on a second axis. The period is 30 days, 3 months, 1 year or all time; the x-axis shows the year, so several heating seasons can be compared.
 - **Heating seasons (1 July – 30 June):** this season so far against the previous one up to the same day, in kg and in kg per degree day (so a colder winter is told apart from a house that burns more); the seasons' running totals of kg or degree days on top of each other; and a table per season with kg, sacks, degree days, kg per degree day and mean temperature.
 - **What to order:** how many pallets (52 sacks) or kg of bulk to order now to last the rest of the season, or next season too (the default from April), for an average and a cold winter, minus the stock. Computed from a base load per day (July) plus kg per degree day from the latest two whole seasons, and the degree days of an average season day by day.
