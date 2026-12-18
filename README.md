@@ -10,6 +10,7 @@ The interface is in Swedish and built mobile first.
 - **Edit or delete** earlier entries from the list of recent entries.
 - **Statistics:** this week's total and the average per day over the last 30, 14, 7 and 3 days.
 - **Consumption chart:** one bar per day, week or month, with a rolling average and the mean outdoor temperature on a second axis. The period is 30 days, 3 months, 1 year or all time; the x-axis shows the year, so several heating seasons can be compared.
+- **Heating seasons (1 July – 30 June):** this season so far against the previous one up to the same day, in kg and in kg per degree day (so a colder winter is told apart from a house that burns more); the seasons' running totals of kg or degree days on top of each other; and a table per season with kg, sacks, degree days, kg per degree day and mean temperature.
 - **Stock:** log deliveries (pellets added to the stock). The balance is all deliveries minus consumption since the first delivery, and the forecast estimates when the stock runs out from the average daily consumption over the last 30 days.
 - **Weather:** pick an SMHI weather station, and the app fetches the daily mean temperature (SMHI Open Data, no API key) from your first entry onwards and refreshes it every morning. It shows degree days (base 17 °C) and kg per degree day, so periods with different weather can be compared.
 - **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
@@ -185,7 +186,13 @@ Run a single test class with:
 ./gradlew test --tests 'me.andreaseriksson.pelletstracker.pellet.PelletControllerTest'
 ```
 
-There are no frontend tests yet.
+Frontend tests (Vitest, `frontend/src/**/*.test.ts`) cover the season calculations in `lib/seasons.ts`:
+
+```sh
+cd frontend
+npm test            # once
+npm run test:watch  # rerun on changes
+```
 
 ## Deployment
 
@@ -202,11 +209,11 @@ The image does not build the frontend; it uses the committed build in `src/main/
 
 - Stock counts, so the balance can be corrected against what is actually in the store.
 - Price per delivery, for the cost per heating season.
-- Comparison between heating seasons (kg, degree days and kg per degree day).
+- Energy signature: kg per day against the outdoor temperature, giving the base load and the temperature the house starts needing heat at (instead of a fixed 17 °C).
 - Stock forecast based on the weather forecast.
 - "Delete my account", and user administration.
 - More login providers (e.g. Google).
-- Convert `ApiClient.js` to TypeScript, lint `.ts`/`.tsx` files and add frontend tests.
+- Convert `ApiClient.js` to TypeScript, lint `.ts`/`.tsx` files and test more of the frontend.
 
 ## License
 

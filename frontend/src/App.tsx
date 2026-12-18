@@ -10,6 +10,7 @@ import InventorySheet from './components/InventorySheet';
 import WeatherCard from './components/WeatherCard';
 import StationPicker from './components/StationPicker';
 import ImportDialog from './components/ImportDialog';
+import SeasonComparison from './components/SeasonComparison';
 import { Entry } from './types/Entry';
 import { Delivery } from './types/Delivery';
 import { DailyTemperature, WeatherSettings, WeatherStation } from './types/Weather';
@@ -385,6 +386,7 @@ export default function App() {
           onPickStation={() => setIsStationPickerOpen(true)}
         />
         <ConsumptionChart entries={entries} temperatures={temperatures} />
+        <SeasonComparison entries={entries} temperatures={temperatures} />
         <RecentInputsTable
           entries={entries}
           onEdit={openEdit}
