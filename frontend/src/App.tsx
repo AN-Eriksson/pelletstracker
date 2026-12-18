@@ -11,6 +11,7 @@ import WeatherCard from './components/WeatherCard';
 import StationPicker from './components/StationPicker';
 import ImportDialog from './components/ImportDialog';
 import SeasonComparison from './components/SeasonComparison';
+import OrderPlanner from './components/OrderPlanner';
 import { Entry } from './types/Entry';
 import { Delivery } from './types/Delivery';
 import { DailyTemperature, WeatherSettings, WeatherStation } from './types/Weather';
@@ -378,6 +379,7 @@ export default function App() {
           deliveries={deliveries}
           onEdit={() => setIsInventoryOpen(true)}
         />
+        <OrderPlanner entries={entries} deliveries={deliveries} temperatures={temperatures} />
         <Statistics entries={entries} />
         <WeatherCard
           entries={entries}
