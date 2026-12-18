@@ -5,6 +5,7 @@ import {
   expectedKg,
   houseModel,
   lastsUntil,
+  orderBannerHorizon,
   planOrder,
   roundOrder,
 } from './orderPlanner';
@@ -165,5 +166,24 @@ describe('planOrder', () => {
 
   it('gives nothing without a whole season', () => {
     expect(planOrder(entries, [], 0, 'season', 'pallets', '2026-03-31')).toBeNull();
+  });
+});
+
+describe('orderBannerHorizon', () => {
+  it('shows for the rest of the season when the stock runs out within 30 days', () => {
+    expect(orderBannerHorizon('2026-01-10', 29)).toBe('season');
+    expect(orderBannerHorizon('2026-01-10', 0)).toBe('season');
+  });
+
+  it('stays hidden in winter with enough stock, or without a forecast', () => {
+    expect(orderBannerHorizon('2026-01-10', 30)).toBeNull();
+    expect(orderBannerHorizon('2026-01-10', null)).toBeNull();
+  });
+
+  it('shows for next season from April to June, whatever the stock', () => {
+    expect(orderBannerHorizon('2026-04-01', 200)).toBe('nextSeason');
+    expect(orderBannerHorizon('2026-05-15', null)).toBe('nextSeason');
+    expect(orderBannerHorizon('2026-05-15', 10)).toBe('nextSeason');
+    expect(orderBannerHorizon('2026-07-01', 200)).toBeNull();
   });
 });
