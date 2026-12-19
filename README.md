@@ -19,6 +19,7 @@ The interface is in Swedish and built mobile first.
 - **On the home screen:** in Safari on iPhone, Share → "Lägg till på hemskärmen" adds the app with its own icon, and it opens full screen without the address bar (`manifest.json`, `apple-touch-icon.png` and the icons in `frontend/public/`). No service worker, so it does not work offline. The home-screen app has its own cookies, so you log in once more there.
 - **Import and export** consumption as CSV (date and sacks per line), e.g. from a spreadsheet, with a preview of what the import changes (see [Importing and exporting](#importing-and-exporting)).
 - **Log in with GitHub;** the first login creates an account, so there are no passwords to keep. Server-side sessions, and each user only sees their own data. Clear Swedish error messages when something fails, with a retry where it makes sense.
+- **Privacy:** a privacy policy in Swedish (`#/integritet`, linked from the login screen and from Mer → Inställningar) says what is stored and why. *Ta bort kontot* under Inställningar deletes the account with everything in it and all its sessions, after the user types their username.
 
 ## Tech stack
 
@@ -137,6 +138,11 @@ All `/api/**` endpoints require a logged-in session and only operate on the curr
 | `POST` | `/api/deliveries` | Add a delivery `{ date, amountKg }`; several per date are allowed |
 | `PUT` | `/api/deliveries/{id}` | Update a delivery |
 | `DELETE` | `/api/deliveries/{id}` | Delete a delivery |
+| `GET` | `/api/stock-levels` | All stock levels |
+| `POST` | `/api/stock-levels` | Set the stock `{ date, amountKg, note }`; replaces the level on that date |
+| `PUT` | `/api/stock-levels/{id}` | Update a level (409 if another level already has the new date) |
+| `DELETE` | `/api/stock-levels/{id}` | Delete a level |
+| `DELETE` | `/api/account` | Delete the account and all its data, and end all its sessions; body `{ username }` must be the user's own (otherwise 400). 204 |
 | `GET` | `/api/weather/stations` | Active SMHI stations for daily mean temperature |
 | `GET` | `/api/weather/settings` | The user's chosen station |
 | `PUT` | `/api/weather/station` | Choose a station `{ stationId }`; imports temperatures from the first entry onwards |
@@ -177,7 +183,7 @@ On the server, copy the CSV and the script there with `scp` and run the same com
 ./gradlew test
 ```
 
-- `PelletControllerTest` and `DeliveryControllerTest` are plain unit tests with mocked repositories.
+- `PelletControllerTest`, `DeliveryControllerTest`, `StockLevelControllerTest` and `AccountControllerTest` are plain unit tests with mocked repositories.
 - `SessionAuthTest` runs the real security filter chain with MockMvc: password login, sessions, CSRF, logout and that a deleted user is logged out.
 - `GitHubLoginTest` runs the same chain with GitHub configured: the redirect to GitHub, failed logins and that password login is off. `GitHubAccountServiceTest` covers creating and finding accounts for GitHub logins.
 - `SmhiParserTest` covers parsing of SMHI's JSON and CSV formats.

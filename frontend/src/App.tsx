@@ -11,7 +11,9 @@ import TabBar from './components/TabBar';
 import TodaySummary from './components/TodaySummary';
 import OrderBanner from './components/OrderBanner';
 import SettingsSection from './components/SettingsSection';
-import { startOnToday, usePlace } from './lib/navigation';
+import { leavePage, startOnToday, usePlace } from './lib/navigation';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import DeleteAccountDialog from './components/DeleteAccountDialog';
 import { computeInventory } from './lib/inventory';
 import WeatherCard from './components/WeatherCard';
 import StationPicker from './components/StationPicker';
@@ -69,6 +71,7 @@ export default function App() {
   const [temperatures, setTemperatures] = useState<DailyTemperature[]>([]);
   const [isStationPickerOpen, setIsStationPickerOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
   // undefined until the backend has answered whether the session cookie is still logged in
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const isLoggedIn = user === undefined ? null : user !== null;
@@ -148,6 +151,15 @@ export default function App() {
     } catch (err) {
       showError(err, 'logga ut', handleLogout);
     }
+  };
+
+  // Throws so the dialog can say it failed; on success the login screen replaces the app
+  const handleDeleteAccount = async () => {
+    if (!user) return;
+    await api.delete('/api/account', { username: user.username });
+    setIsDeleteAccountOpen(false);
+    authManager.sessionExpired();
+    setNotice({ kind: 'info', message: 'Kontot och allt i det är borttaget.' });
   };
 
   const clearUserData = () => {
@@ -408,12 +420,27 @@ export default function App() {
     return null;
   }
 
-  // The login screen has its own full-screen layout, without the app's header
+  const showPrivacy = () => go('integritet');
+  const privacyPolicy = <PrivacyPolicy onBack={() => leavePage(go)} />;
+
+  // The login screen has its own full-screen layout, without the app's header; so has the privacy
+  // policy when logged out
   if (isLoggedIn === false) {
     return (
       <>
         <Toast notice={notice} onDismiss={dismissNotice} />
-        <LoginForm onLogin={handleLogin} options={loginOptions} initialError={loginError} />
+        {place.tab === 'integritet' ? (
+          <div className="min-h-dvh bg-brand-page px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto max-w-2xl">{privacyPolicy}</div>
+          </div>
+        ) : (
+          <LoginForm
+            onLogin={handleLogin}
+            onShowPrivacy={showPrivacy}
+            options={loginOptions}
+            initialError={loginError}
+          />
+        )}
       </>
     );
   }
@@ -427,6 +454,8 @@ export default function App() {
       <TabBar tab={place.tab} onChange={tab => go(tab)} />
 
       <main className="space-y-4 sm:space-y-6">
+        {place.tab === 'integritet' && privacyPolicy}
+
         {/* Idag: what is done every day. Log sacks, glance at the stock and the week, fix a typo */}
         {place.tab === 'idag' && (
           <>
@@ -499,6 +528,8 @@ export default function App() {
                 onPickStation={() => setIsStationPickerOpen(true)}
                 displayName={user?.displayName}
                 onLogout={handleLogout}
+                onShowPrivacy={showPrivacy}
+                onDeleteAccount={() => setIsDeleteAccountOpen(true)}
               />
             </section>
             <div id="historik" className="scroll-mt-4">
@@ -548,6 +579,14 @@ export default function App() {
             onClose={() => setLevelToEdit(null)}
             onSave={handleSaveLevel}
             onDelete={handleDeleteLevel}
+          />
+        )}
+
+        {isDeleteAccountOpen && user && (
+          <DeleteAccountDialog
+            username={user.username}
+            onDelete={handleDeleteAccount}
+            onClose={() => setIsDeleteAccountOpen(false)}
           />
         )}
 
