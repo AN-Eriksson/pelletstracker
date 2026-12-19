@@ -7,6 +7,8 @@ interface Props {
   onPickStation: () => void;
   displayName?: string;
   onLogout: () => void;
+  onShowPrivacy: () => void;
+  onDeleteAccount: () => void;
 }
 
 const BUTTON =
@@ -18,6 +20,8 @@ export default function SettingsSection({
   onPickStation,
   displayName,
   onLogout,
+  onShowPrivacy,
+  onDeleteAccount,
 }: Props) {
   return (
     <div className="divide-y divide-line rounded bg-surface shadow">
@@ -35,6 +39,20 @@ export default function SettingsSection({
       <Row label="Inloggad som" value={displayName ?? ''}>
         <button type="button" onClick={onLogout} className={BUTTON}>
           Logga ut
+        </button>
+      </Row>
+      <Row label="Integritet" value="Vad appen sparar om dig">
+        <button type="button" onClick={onShowPrivacy} className={BUTTON}>
+          Läs
+        </button>
+      </Row>
+      <Row label="Ta bort kontot" value="Med allt du fört in">
+        <button
+          type="button"
+          onClick={onDeleteAccount}
+          className="min-h-11 shrink-0 rounded-md border border-danger-solid bg-surface px-4 text-sm text-danger-solid hover:bg-danger-bg"
+        >
+          Ta bort
         </button>
       </Row>
     </div>

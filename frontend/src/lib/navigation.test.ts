@@ -6,6 +6,7 @@ describe('parsePlace', () => {
     expect(parsePlace('#/statistik')).toEqual({ tab: 'statistik', section: null });
     expect(parsePlace('#/mer')).toEqual({ tab: 'mer', section: null });
     expect(parsePlace('#/mer/lager')).toEqual({ tab: 'mer', section: 'lager' });
+    expect(parsePlace('#/integritet')).toEqual({ tab: 'integritet', section: null });
   });
 
   it('falls back to Idag, and ignores unknown sections', () => {
@@ -16,7 +17,7 @@ describe('parsePlace', () => {
   });
 
   it('round-trips through the hash', () => {
-    for (const hash of ['', '#/statistik', '#/mer', '#/mer/historik']) {
+    for (const hash of ['', '#/statistik', '#/mer', '#/mer/historik', '#/integritet']) {
       expect(placeHash(parsePlace(hash))).toBe(hash);
     }
   });
