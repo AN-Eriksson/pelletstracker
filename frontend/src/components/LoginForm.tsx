@@ -4,6 +4,7 @@ import { GITHUB_LOGIN_URL } from '../lib/AuthManager';
 import ThemeSwitch from './ThemeSwitch';
 
 interface Props {
+  onShowPrivacy: () => void;
   onLogin: (username: string, password: string) => Promise<void>;
   /** From GET /auth/config; null if the server could not be reached */
   options: LoginOptions | null;
@@ -27,7 +28,7 @@ const GitHubMark = () => (
 );
 
 /** The whole screen shown when logged out: logo, a line about the app and the ways to log in */
-const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
+const LoginForm = ({ onLogin, onShowPrivacy, options, initialError = null }: Props) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -200,8 +201,11 @@ const LoginForm = ({ onLogin, options, initialError = null }: Props) => {
 
       <p className="text-center text-xs text-muted">
         {github
-          ? 'Första gången du loggar in med GitHub skapas ett konto åt dig'
-          : 'Konto får du av den som driver appen'}
+          ? 'Första gången du loggar in med GitHub skapas ett konto åt dig. '
+          : 'Konto får du av den som driver appen. '}
+        <button type="button" onClick={onShowPrivacy} className="underline hover:text-ink">
+          Så hanteras dina uppgifter
+        </button>
       </p>
     </div>
   );

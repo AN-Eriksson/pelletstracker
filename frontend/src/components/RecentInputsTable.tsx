@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** All consumption, in the CSV format the import (and scripts/import_numbers_csv.py) reads */
-const CSV_EXPORT_URL = '/api/pellets/export.csv';
+export const CSV_EXPORT_URL = '/api/pellets/export.csv';
 
 export default function RecentInputsTable({
   entries = [],

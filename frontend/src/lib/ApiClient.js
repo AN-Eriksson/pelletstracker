@@ -65,8 +65,9 @@ export class ApiClient {
   put(path, body) {
     return this.request(path, { method: 'PUT', body });
   }
-  delete(path) {
-    return this.request(path, { method: 'DELETE' });
+  /** @param {string} path @param {unknown} [body] */
+  delete(path, body) {
+    return this.request(path, { method: 'DELETE', body });
   }
 
   #handleUnauthorized() {
