@@ -1,3 +1,7 @@
+# The app only. PostgreSQL runs on its own on the server (~/apps/postgres, compose project "postgres"),
+# shared with other apps and not touched by a deploy; the app reaches it as "postgres" on that
+# project's network "postgres". No depends_on across projects: if the app starts first after a reboot,
+# it fails and restarts until the database is up.
 services:
   app:
     image: ghcr.io/an-eriksson/pelletstracker:latest
@@ -11,27 +15,8 @@ services:
       SPRING_DATASOURCE_USERNAME: "${POSTGRES_USER}"
       SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD}"
       SERVER_FORWARD_HEADERS_STRATEGY: "framework"
-    depends_on:
-      postgres:
-        condition: service_healthy
+    networks: [postgres]
 
+networks:
   postgres:
-    image: postgres:17
-    restart: unless-stopped
-    # Only on the server's localhost, for an SSH tunnel (e.g. DBeaver); not reachable from outside
-    ports:
-      - "127.0.0.1:5433:5432"
-    environment:
-      POSTGRES_DB: "${POSTGRES_DB}"
-      POSTGRES_USER: "${POSTGRES_USER}"
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-volumes:
-  postgres_data:
+    external: true

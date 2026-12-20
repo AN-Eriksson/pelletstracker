@@ -210,6 +210,8 @@ Pushing to `main` runs `.github/workflows/deploy.yaml`:
 1. Builds an ARM Docker image and pushes it to `ghcr.io/an-eriksson/pelletstracker` (`latest` and the commit SHA).
 2. Connects to the server over SSH through Cloudflare Access, copies `compose.prod.yaml` to `~/apps/pellettracker/compose.yaml` and runs `docker compose pull` and `docker compose up -d`.
 
+PostgreSQL is not part of the deploy: it runs as its own compose project on the server (`~/apps/postgres`), shared with other apps, and the app joins its Docker network `postgres` and connects to `postgres:5432` with its own database and user. Upgrading PostgreSQL is done there by hand.
+
 The server keeps its own `.env` next to `compose.yaml`, with the GitHub OAuth app's keys and without `PASSWORD_LOGIN_ENABLED` and `APP_BOOTSTRAP_*`. The app listens on `127.0.0.1:8081` only and is reached from the internet through a Cloudflare Tunnel, which also handles HTTPS.
 
 The image does not build the frontend; it uses the committed build in `src/main/resources/static/`.
@@ -219,7 +221,7 @@ The image does not build the frontend; it uses the committed build in `src/main/
 - Price per delivery, for the cost per heating season.
 - Use the energy signature's breakpoint for degree days (instead of a fixed 17 °C) and its model in the order suggestion and the stock forecast.
 - Stock forecast based on the weather forecast.
-- "Delete my account", and user administration.
+- User administration.
 - More login providers (e.g. Google).
 - Convert `ApiClient.js` to TypeScript, lint `.ts`/`.tsx` files and test more of the frontend.
 
